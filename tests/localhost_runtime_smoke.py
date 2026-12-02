@@ -15,7 +15,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def cp2k_energy(prefix, work):
+def cp2k_energy(prefix, work, code):
     work.mkdir()
     source = """&GLOBAL
   PROJECT h2
@@ -52,28 +52,22 @@ def cp2k_energy(prefix, work):
   &END
 &END
 """
-    (work / "h2.inp").write_text(source)
-    env = {
-        **os.environ,
-        "CP2K_DATA_DIR": str(prefix / "share/cp2k/data"),
-        "OMP_NUM_THREADS": "1",
-        "OPENBLAS_NUM_THREADS": "1",
-        "PATH": str(prefix / "bin") + os.pathsep + os.environ["PATH"],
-        "LD_LIBRARY_PATH": str(prefix / "lib"),
-        "OMPI_MCA_rmaps_base_oversubscribe": "1",
-    }
+    env = {**os.environ, "OMPI_MCA_rmaps_base_oversubscribe": "1"}
+    prepend = code["prepend_text"].replace("{local_cp2k_prefix}", str(prefix))
     energies = []
-    for ranks in (1, 2):
+    for attempt, ranks in enumerate((1, 2, 2, 2)):
+        directory = work / str(attempt)
+        directory.mkdir()
+        (directory / "h2.inp").write_text(source)
         result = subprocess.run(
             [
-                prefix / "bin/mpirun",
-                "-np",
+                "/bin/bash",
+                "-ec",
+                prepend + '\nexec mpirun -np "$1" cp2k.psmp -i h2.inp',
+                "localhost-cp2k",
                 str(ranks),
-                prefix / "bin/cp2k.psmp",
-                "-i",
-                "h2.inp",
             ],
-            cwd=work,
+            cwd=directory,
             env=env,
             text=True,
             stdout=subprocess.PIPE,
@@ -87,7 +81,10 @@ def cp2k_energy(prefix, work):
                 re.findall(r"ENERGY\|[^\n]*?(-\d+\.\d+)\s*$", result.stdout, re.M)[-1]
             )
         )
-    assert math.isclose(*energies, abs_tol=1e-7, rel_tol=0), energies
+    assert all(
+        math.isclose(energy, -1.165892755244395, abs_tol=1e-7, rel_tol=0)
+        for energy in energies
+    ), energies
     print("H2 total energies in Hartree (one and two ranks):", energies, flush=True)
 
 
@@ -120,7 +117,7 @@ def main():
     before = marker.read_bytes()
     assert json.loads(before)["status"] == "INSTALLED_AND_CHECKED"
     if args.family == "cp2k":
-        cp2k_energy(prefix, args.directory / "h2")
+        cp2k_energy(prefix, args.directory / "h2", config["codes"]["local_cp2k"])
     elif args.family == "render":
         subprocess.run(
             [

@@ -447,7 +447,7 @@ codes:
         filepath_executable: '{local_spm_bin}/cp2k-stm-sts-wfn'
         default_calc_job_plugin: nanotech_empa.stm
         prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
-            \nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
+            \nexport OMPI_MCA_pml=ob1\nexport OMPI_MCA_btl=self,sm\nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
         append_text: ''
         use_double_quotes: false
         runtime_checks:
@@ -460,7 +460,7 @@ codes:
               contains: spm-ready
         deployments:
             - personal
-        install_help: The selected task installs the versioned CP2K/SPM artifact recipe. Fresh CP2K 2026.2 execution remains to be qualified.
+        install_help: Apply installs the native CP2K 2026.2 OpenMPI build with matching data and SPM tools.
         with_mpi: true
         architectures:
             - aarch64
@@ -471,7 +471,7 @@ codes:
         filepath_executable: '{local_spm_bin}/cp2k-overlap-from-wfns'
         default_calc_job_plugin: nanotech_empa.overlap
         prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
-            \nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
+            \nexport OMPI_MCA_pml=ob1\nexport OMPI_MCA_btl=self,sm\nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
         append_text: ''
         use_double_quotes: false
         runtime_checks:
@@ -484,7 +484,7 @@ codes:
               contains: spm-ready
         deployments:
             - personal
-        install_help: The selected task installs the versioned CP2K/SPM artifact recipe. Fresh CP2K 2026.2 execution remains to be qualified.
+        install_help: Apply installs the native CP2K 2026.2 OpenMPI build with matching data and SPM tools.
         with_mpi: true
         architectures:
             - aarch64
@@ -495,7 +495,7 @@ codes:
         filepath_executable: '{local_spm_bin}/cp2k-overlap-to-sparse-npz'
         default_calc_job_plugin: nanotech_empa.sparse_overlap
         prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
-            \nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
+            \nexport OMPI_MCA_pml=ob1\nexport OMPI_MCA_btl=self,sm\nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
         append_text: ''
         use_double_quotes: false
         runtime_checks:
@@ -508,7 +508,7 @@ codes:
               contains: spm-ready
         deployments:
             - personal
-        install_help: The selected task installs the versioned CP2K/SPM artifact recipe. Fresh CP2K 2026.2 execution remains to be qualified.
+        install_help: Apply installs the native CP2K 2026.2 OpenMPI build with matching data and SPM tools.
         with_mpi: false
         architectures:
             - aarch64
@@ -519,7 +519,7 @@ codes:
         filepath_executable: '{local_spm_bin}/cp2k-unfold-wfn-sparse-mpi'
         default_calc_job_plugin: nanotech_empa.cp2k_unfolding
         prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
-            \nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
+            \nexport OMPI_MCA_pml=ob1\nexport OMPI_MCA_btl=self,sm\nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
         append_text: ''
         use_double_quotes: false
         runtime_checks:
@@ -532,7 +532,7 @@ codes:
               contains: spm-ready
         deployments:
             - personal
-        install_help: The selected task installs the versioned CP2K/SPM artifact recipe. Fresh CP2K 2026.2 execution remains to be qualified.
+        install_help: Apply installs the native CP2K 2026.2 OpenMPI build with matching data and SPM tools.
         with_mpi: true
         architectures:
             - aarch64
@@ -562,13 +562,13 @@ codes:
         filepath_executable: '{local_cp2k_executable}'
         default_calc_job_plugin: cp2k
         prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
-            \nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
+            \nexport OMPI_MCA_pml=ob1\nexport OMPI_MCA_btl=self,sm\nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
         append_text: ''
         use_double_quotes: false
         with_mpi: true
         deployments:
             - personal
-        install_help: The selected task installs the versioned CP2K/SPM artifact recipe. Fresh CP2K 2026.2 execution remains to be qualified.
+        install_help: Apply installs the native CP2K 2026.2 OpenMPI build with matching data and SPM tools.
         architectures:
             - aarch64
         runtime_checks:
