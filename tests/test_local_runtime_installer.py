@@ -96,6 +96,21 @@ def test_download_sha_and_cache_are_checked(tmp_path, monkeypatch):
         installer.artifact(spec, tmp_path / "cache")
 
 
+def test_interrupted_download_restarts_only_the_current_artifact(tmp_path, monkeypatch):
+    data = b"reviewed artifact"
+    class Interrupted(io.BytesIO):
+        def read(self, size=-1):
+            if self.tell():
+                raise TimeoutError("interrupted")
+            return super().read(size)
+
+    streams = iter([Interrupted(b"partial"), io.BytesIO(data)])
+    monkeypatch.setattr(installer.urllib.request, "urlopen", lambda *a, **kw: next(streams))
+    spec = {"url": "https://example.org/a.whl", "sha256": hashlib.sha256(data).hexdigest()}
+    assert installer.artifact(spec, tmp_path).read_bytes() == data
+    assert installer.artifact(spec, tmp_path).read_bytes() == data
+
+
 def test_bad_download_is_never_promoted(tmp_path, monkeypatch):
     monkeypatch.setattr(
         installer.urllib.request, "urlopen", lambda *a, **kw: io.BytesIO(b"bad")

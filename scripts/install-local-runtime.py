@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 import venv
 from datetime import datetime, timezone
@@ -248,8 +249,17 @@ def artifact(spec, directory):
         with tempfile.NamedTemporaryFile(dir=directory, delete=False) as stream:
             temporary = Path(stream.name)
             try:
-                with urllib.request.urlopen(url, timeout=60) as response:
-                    shutil.copyfileobj(response, stream)
+                for attempt in range(1, 4):
+                    try:
+                        with urllib.request.urlopen(url, timeout=60) as response:
+                            shutil.copyfileobj(response, stream)
+                        break
+                    except (TimeoutError, urllib.error.URLError) as error:
+                        if attempt == 3 or not isinstance(getattr(error, "reason", error), TimeoutError):
+                            raise
+                        print(f"Download timed out for {filename}. Retrying ({attempt + 1}/3).", flush=True)
+                        stream.seek(0)
+                        stream.truncate()
                 stream.flush()
                 if checksum(temporary) != digest:
                     fail("Downloaded artifact SHA-256 differs from the recipe.")
