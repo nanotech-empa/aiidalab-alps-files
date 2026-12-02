@@ -203,7 +203,9 @@ def test_localhost_worker_from_noneditable_app_without_git(tmp_path, monkeypatch
     wheel_dir = tmp_path / "output"
     wheel_dir.mkdir()
     monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
-    wheel = local.load("make-pythtb-worker.py").build_wheel(project, wheel_dir, local.SOURCE_DATE_EPOCH)
+    wheel = local.load("make-pythtb-worker.py").build_wheel(
+        project, wheel_dir, local.SOURCE_DATE_EPOCH, allow_build_dependencies=True
+    )
     with zipfile.ZipFile(wheel) as archive:
         assert {n for n in archive.namelist() if n.startswith("aiidalab_tb/")} == {
             "aiidalab_tb/" + name for name in local.WORKER_FILES

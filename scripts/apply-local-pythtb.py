@@ -77,7 +77,9 @@ def prepare(prefix, recipe, execute=False):
         stage_worker(Path(installed.origin).parent, project)
         output = Path(temporary) / "wheel"
         output.mkdir()
-        wheel = load("make-pythtb-worker.py").build_wheel(project, output, SOURCE_DATE_EPOCH)
+        wheel = load("make-pythtb-worker.py").build_wheel(
+            project, output, SOURCE_DATE_EPOCH, allow_build_dependencies=True
+        )
         return runtime.prepare(prefix, recipe, wheel, hashlib.sha256(wheel.read_bytes()).hexdigest(), True)
 
 

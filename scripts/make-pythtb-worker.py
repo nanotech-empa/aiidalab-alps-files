@@ -7,6 +7,7 @@ installation, AiiDA import or scientific execution is performed here.
 import argparse
 import ast
 import hashlib
+from importlib import metadata
 import json
 import os
 import re
@@ -83,8 +84,8 @@ def check_checkout(checkout):
             fail("Use a clean reviewed PythTB app checkout.")
 
 
-def build_wheel(project, destination, epoch):
-    """Build only from a private staging directory, without fetching build inputs."""
+def build_wheel(project, destination, epoch, *, allow_build_dependencies=False):
+    """Use local packaging tools, or an isolated build backend on a fresh localhost."""
     import sys
 
     env = os.environ.copy()
@@ -101,6 +102,16 @@ def build_wheel(project, destination, epoch):
         AIIDA_PATH=str(project.parent / "aiida-state"),
         SOURCE_DATE_EPOCH=epoch,
     )
+    build_options = ["--no-index", "--no-build-isolation"]
+    if allow_build_dependencies:
+        try:
+            setuptools_major = int(metadata.version("setuptools").split(".", 1)[0])
+            metadata.version("wheel")
+        except metadata.PackageNotFoundError:
+            setuptools_major = 0
+        if setuptools_major < 68:
+            # pip installs the declared public build tools into a disposable environment.
+            build_options = []
     subprocess.run(
         [
             sys.executable,
@@ -108,8 +119,7 @@ def build_wheel(project, destination, epoch):
             "pip",
             "wheel",
             "--no-deps",
-            "--no-index",
-            "--no-build-isolation",
+            *build_options,
             "--wheel-dir",
             str(destination),
             str(project),
