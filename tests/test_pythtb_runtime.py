@@ -181,3 +181,39 @@ def test_worker_checkout_accepts_only_numbered_session_notebooks(tmp_path):
     subprocess.run([*git, "add", "numerics.py"], check=True)
     with pytest.raises(ValueError, match="clean reviewed"):
         check(tmp_path)
+
+
+def test_localhost_worker_from_noneditable_app_without_git(tmp_path, monkeypatch):
+    import hashlib
+    import zipfile
+
+    path = Path(__file__).parents[1] / "scripts/apply-local-pythtb.py"
+    spec = importlib.util.spec_from_file_location("local_pythtb", path)
+    local = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(local)
+    package = tmp_path / "site-packages/aiidalab_tb"
+    package.mkdir(parents=True)
+    for name in local.WORKER_FILES:
+        (package / name).write_text("# fixture\n")
+    (package / "frontend_only.py").write_text("raise AssertionError('not part of the worker')\n")
+    hashes = {key: hashlib.sha256((package / key).read_bytes()).hexdigest() for key in local.WORKER_FILES}
+    monkeypatch.setattr(local, "WORKER_SHA256", hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest())
+    project = tmp_path / "build"
+    local.stage_worker(package, project)
+    wheel_dir = tmp_path / "output"
+    wheel_dir.mkdir()
+    monkeypatch.setenv("GIT_ALLOW_PROTOCOL", "file")
+    wheel = local.load("make-pythtb-worker.py").build_wheel(project, wheel_dir, local.SOURCE_DATE_EPOCH)
+    with zipfile.ZipFile(wheel) as archive:
+        assert {n for n in archive.namelist() if n.startswith("aiidalab_tb/")} == {
+            "aiidalab_tb/" + name for name in local.WORKER_FILES
+        }
+    (package / "numerics.py").write_text("# different code")
+    target = tmp_path / "different"
+    with pytest.raises(ValueError, match="differ from this catalog"):
+        local.stage_worker(package, target)
+    assert not target.exists()
+    (package / "model.py").unlink()
+    with pytest.raises(ValueError, match="lacks required worker module model.py"):
+        local.stage_worker(package, target)
+    assert not target.exists()

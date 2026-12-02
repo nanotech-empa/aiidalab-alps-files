@@ -119,14 +119,16 @@ the supported fallback depot/config for fresh GUI kernels. It never updates an
 existing project, overwrites another depot binding or registers fictional model
 workers. Both local wrappers point at the same committed engine/depot as the GUI.
 
-Model and local/remote PythTB preparation also support ordinary non-editable pip installs.
-When no tracked source checkout backs the installed module, setup fetches the
-exact selected canonical commit into a temporary checkout, verifies it, and
-uses the same capsule/wheel maker. It never treats an unrelated ancestor Git
-repository as the package checkout or transfers GitHub credentials to compute
-nodes. The selected Model source is public; the PythTB source still requires
-authorized repository access. Existing real checkouts retain their clean-source
-and engine-content guards. No `pip install -e` workaround is required.
+On localhost, Setup builds the PythTB worker directly from eight verified modules in
+the installed PythTB frontend. A normal pip installation and an editable checkout
+supply the same inputs. Setup checks their combined SHA-256 before packaging
+and verifies the installed worker's engine, capabilities and postprocessing
+manifest. The private wheel stays inside the temporary build directory.
+
+For remote PythTB preparation and the Model source capsule, ordinary pip installs
+can require fetching the selected canonical commit into a temporary checkout.
+The Model source is public. Fetching the private PythTB source for a remote
+target requires authorized repository access on the setup host.
 
 ## Licensed ORCA and MPI
 
