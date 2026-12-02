@@ -96,20 +96,27 @@ def test_localhost_plan_does_not_fetch_build_install_or_create_prefix(
     assert result["worker"]["capabilities"] == ["solve", "orbital", "wannier"]
 
 
-def test_localhost_code_and_locked_recipe_supply_the_complete_native_contract():
+@pytest.mark.parametrize("arch", ["aarch64", "x86_64"])
+def test_localhost_code_and_locked_recipe_supply_the_complete_native_contract(arch):
     import yaml
 
     root = Path(__file__).parents[1]
-    recipe = root / "runtime-recipes/pythtb-2.0.2-cp312-aarch64.json"
-    data = json.loads(recipe.read_text())
     catalog = yaml.safe_load((root / "runtime-catalog.yml").read_text())
+    variables = {
+        **catalog["variables"],
+        **catalog["localhost_platforms"].get(arch, {}).get("variables", {}),
+    }
+    recipe = root / "runtime-recipes" / variables["local_pythtb_recipe"]
+    data = json.loads(recipe.read_text())
     apps = yaml.safe_load((root / "applications.yml").read_text())
     assert "local_pythtb" in apps["applications"]["pythtb"]["codes"]
     code = catalog["codes"]["local_pythtb"]
     assert code["computer"] == "mac-localhost" and not code["with_mpi"]
     assert code["default_calc_job_plugin"] == "empa_tb.calculate"
     assert code["runtime_receipt"]["extras"]["pythtb_worker"] == data["worker"]
-    assert code["runtime_receipt"]["recipe_sha256"] == module.installer.checksum(recipe)
+    assert code["runtime_receipt"]["recipe_sha256"].format_map(
+        variables
+    ) == module.installer.checksum(recipe)
     assert catalog["setup_tasks"]["local_pythtb_runtime"]["codes"] == ["local_pythtb"]
     approved = {
         (a["url"], a["sha256"])
@@ -117,11 +124,11 @@ def test_localhost_code_and_locked_recipe_supply_the_complete_native_contract():
         if p != recipe
         for a in json.loads(p.read_text()).get("artifacts", [])
     }
-    assert data["architecture"] == "aarch64"
+    assert data["architecture"] == arch
     assert all((a["url"], a["sha256"]) in approved for a in data["artifacts"])
     from packaging.utils import parse_wheel_filename
 
-    # Each dependency is installed with pip into a CPython 3.12 ARM64 venv.
+    # Each dependency is installed with pip into a native CPython 3.12 venv.
     from urllib.parse import urlsplit
 
     for artifact in data["artifacts"]:
@@ -130,7 +137,7 @@ def test_localhost_code_and_locked_recipe_supply_the_complete_native_contract():
         _, _, _, tags = parse_wheel_filename(filename)
         assert any(
             t.interpreter in {"py3", "py312", "cp312"}
-            and (t.platform == "any" or t.platform.endswith("_aarch64"))
+            and (t.platform == "any" or t.platform.endswith("_" + arch))
             and t.abi in {"none", "abi3", "cp312"}
             for t in tags
         )

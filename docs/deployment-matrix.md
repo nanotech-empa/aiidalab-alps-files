@@ -5,34 +5,27 @@ chosen computer and account, and the architecture of the **target**. Localhost
 uses the architecture of the Linux container. Choosing a remote computer uses
 its own modules or uenvs even when the notebook runs on a different architecture.
 
-| Runtime | Localhost Linux ARM64 | Localhost Linux x86-64 | Tigu | Daint |
-| --- | --- | --- | --- | --- |
-| Quantum ESPRESSO | Recognize Codes provided by the official QE app | Same external provider | Shared module or personal recipe for `pw`, `pp`, `projwfc`, `dos`, `pw2wannier90` | QE 7.5 uenv for the same five plus `hp` |
-| CP2K and its data | Native recipe | Deferred | CP2K 2026.2 CPU-only psmp | CP2K 2026.2 uenv |
-| SPM (STM, overlap, sparse overlap, CP2K unfolding) | Native recipe | Deferred | Module with matching MPI | Native SPM uenv |
-| QE-PP PythonJob and Critic2 | Native recipes or matching Codes | Existing compatible provider Codes can be recognized. Managed recipes deferred | Python worker and support modules | Worker and support uenvs |
-| BandUPpy, Wannier90, SKEAF, wan2skeaf | Native recipes for the first three. Check the installed wan2skeaf entry point | Deferred | Modules | Worker, QE, support and conversion uenvs |
-| Bader, PPAFM, Phonopy | Native recipes for Bader and PPAFM. Check the installed Phonopy entry point | Deferred | Modules | Support and Phonopy uenvs |
-| CubeHandler and ORCA rendering | Native graphics runtime | Deferred | Rendering module | Headless rendering uenv for Surfaces/Nanoribbons |
-| ORCA, orca_plot, orca_2json | Licensed download and matching OpenMPI | Licensed generic x86-64 download and matching OpenMPI | Existing licensed site distribution through a module | Excluded |
-| ORCA tools and Dyson | Install or reuse verified native helpers | Install or reuse verified native helpers | Module | Excluded |
-| Block2 and quantum-energy worker | Native recipes | Deferred | Modules | Model and quantum uenvs |
-| Julia/ITensor (ground state and segment) | Frozen engine, Project, Manifest and depot | Deferred | Native modules and frozen engine | Shared Julia and account-authorized private engine |
-| PythTB | Native worker | Deferred | Native worker and Slurm integration | Excluded |
-| Gaussian | Excluded | Excluded | Licensed site distribution when its app is installed | Excluded |
-
-“Deferred” identifies a missing native Setup recipe. “Check the installed entry
-point” means that the catalog can verify and register a program supplied by
-another package. A clean-machine installation still needs that provider.
-Licences, matching AiiDA plugins and runtime checks apply to each route. A
-selection becomes scientifically qualified after a real application calculation.
+| Runtime | Localhost Linux (ARM64 and Intel/AMD x86-64) | Tigu | Daint |
+| --- | --- | --- | --- |
+| Quantum ESPRESSO | Recognize Codes supplied by the official QE app | Shared module or personal recipe for `pw`, `pp`, `projwfc`, `dos`, `pw2wannier90` | QE 7.5 uenv for the same five plus `hp` |
+| CP2K and SPM | Native CP2K 2026.2 OpenMPI (conda-forge build 10), matching basis/potential data and SPM workers | CP2K CPU psmp and SPM modules with matching MPI | CP2K and native SPM uenvs |
+| QE-PP PythonJob and Critic2 | Managed Python worker and support runtime | Python worker and support modules | Worker and support uenvs |
+| BandUPpy, Wannier90, SKEAF, wan2skeaf | Native workers and converter | Modules | Worker, QE, support and conversion uenvs |
+| Bader, PPAFM, Phonopy | Native support runtime and separate Phonopy 3.5.1 worker | Modules | Support and Phonopy uenvs |
+| CubeHandler and ORCA rendering | Headless graphics runtime | Rendering module | Headless rendering uenv for Surfaces/Nanoribbons |
+| ORCA, orca_plot, orca_2json | Verified installation or authorized vendor download and matching OpenMPI | Licensed site module | Excluded |
+| ORCA tools and Dyson | Install or reuse verified native helpers | Module | Excluded |
+| Block2 and quantum-energy worker | Native recipes | Modules | Model and quantum uenvs |
+| Julia/ITensor | Native Julia with frozen engine, Project, Manifest and depot | Modules and frozen engine | Shared Julia and account-authorized engine |
+| PythTB | Native worker from installed app source | Native worker and Slurm integration | Excluded |
+| Gaussian | Excluded | Licensed site distribution when its app is installed | Excluded |
 
 With ORCA, Surfaces, Nanoribbons, QE, EMPA QE postprocessing, the QE-PP and
-vibroscopy plugins, Model and PythTB installed, the catalog maps 26 local,
-31 Tigu and 25 Daint Code keys. Five of the 26 local keys have an x86-64 recipe.
-An authorized ORCA source or a verified installation enables the three vendor
-executables. The other two are the ORCA tools and Dyson helpers. The official
-QE app's local Codes are counted separately as an external provider.
+vibroscopy plugins, Model and PythTB installed, Setup maps the same 26 Code
+keys on either local CPU, 31 on Tigu and 25 on Daint. Three local vendor Codes
+require an authorized ORCA source or a verified installation. ORCA tools and
+Dyson can be installed independently. The official QE app owns its local QE
+Codes separately. Each application selects only its own requirements.
 
 PythTB being a Python library does not limit execution to the notebook host.
 Installing its package on Tigu alone does not implement submission, result

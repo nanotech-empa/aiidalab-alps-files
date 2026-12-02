@@ -9,7 +9,7 @@ The app first inspects a selection. Apply runs only its selected tasks, verifies
 programs/dependencies, then registers Codes. It preserves unselected/custom
 resources and scientific data. Existing computer replacement is opt-in.
 
-## Personal Docker: Linux ARM64
+## Personal Docker on ARM64 and Intel/AMD x86-64
 
 `mac-localhost` registers AiiDA `localhost` with core.local/core.direct; it is
 Linux inside Docker, not macOS. No CSCS certificate or SSH is needed. Set local
@@ -20,7 +20,7 @@ first. The setup app diagnoses missing plugins rather than creating fake Codes.
 PythTB models, orbitals and Wannier use the same native `empa_tb.calculate`
 route on Localhost and Tigu; see the [deployment matrix](deployment-matrix.md).
 The local installer builds the worker from merged app source
-`902d3b00023f6d21a09c261cccc65bd72aaaff39`, reuses the locked ARM64 dependency
+`902d3b00023f6d21a09c261cccc65bd72aaaff39`, reuses the locked architecture-specific dependency
 artifacts and checks the full manifest before Code registration. Planning alone
 never fetches source, builds or installs the worker.
 
@@ -31,18 +31,19 @@ and records the chosen revision. Changed choices/revision require inspection aga
 
 | Family | Selected maintained recipe / installation |
 | --- | --- |
-| CP2K/SPM | cp2k-2026.2-linux-aarch64: complete official conda-forge closure, Python/MPI, basis/potential/D3 data, exact selected SPM source. |
+| CP2K/SPM | CP2K 2026.2 OpenMPI build 10: complete native conda-forge closure, Python/MPI, basis/potential/D3 data, exact selected SPM source. |
 | QE7.5 | Supplied and registered by the official QE app. EMPA setup preserves/reuses those Codes and does not run a second QE installer. |
 | QE-PP Python | Dedicated hashed Python3.12 wheel closure with cloudpickle, NumPy/SciPy, pymatgen and scikit-image; required PythonJob Code. |
-| BandUPpy | banduppy-1.0.0-cp312-aarch64: isolated venv and full hashed official wheel closure, separate from AiiDA. |
-| PythTB | pythtb-2.0.2-cp312-aarch64: source-matching native worker, locked official dependencies, model/postprocessing hashes and solve/orbital/wannier capability checks. |
-| Block2 | block2-0.5.4-cp312-aarch64: standard pip prefix, official native wheel and numerical dependencies, native import checks and nested Code metadata. |
-| Rendering | cube-render-linux-aarch64: official current PyVista/VTK/Mesa and selected CubeHandler source. CPU EGL/llvmpipe, one thread; no X server or copied old OSMesa path. |
+| BandUPpy | BandUPpy 1.0.0: isolated venv and full hashed official wheel closure, separate from AiiDA. |
+| PythTB | PythTB 2.0.2: source-matching native worker, locked official dependencies, model/postprocessing hashes and solve/orbital/wannier capability checks. |
+| Block2 | Block2 0.5.4: isolated runtime, official native wheel and numerical dependencies, native import checks and nested Code metadata. |
+| Rendering | Native rendering: official current PyVista/VTK/Mesa and selected CubeHandler source. CPU EGL/llvmpipe, one thread; no X server or copied old OSMesa path. |
 | Julia/Model | Official Julia1.12.6 artifact, then exact backend4f7f2f963bacb5e870fc118842004e31609c7c55 source and committed Project/Manifest in a private depot. |
 | ORCA | Authorized native archive for ARM64 or x86-64, source-built matching OpenMPI4.1.8 with native C/C++/Fortran and numeric-type probe. |
 | Support | Official Bader1.0.5, Wannier904.0.3, SKEAF1.3.0; official Critic2 tag1.6 and PPAFM0.4.1 source builds with native compilers. |
 | Quantum energy | Source-locked modern quantum-energy/v1 SDK worker, native numerical/SDK imports and manifest identity. No hardware-provider calls or credentials. |
-| wan2skeaf | Official aiidaplugins/aiida-skeaf v0.2.1 converter source and licence with NumPy/SciPy; reuse the app-provided console command when already available. |
+| Phonopy | Phonopy 3.5.1 with native wheels in its own Python 3.12 environment, compatible with the AiiDA Phonopy 3.x integration. |
+| wan2skeaf | Official aiidaplugins/aiida-skeaf v0.2.1 converter source and licence with native NumPy/SciPy in a dedicated runtime. |
 
 ### Local QE codes provided by another app
 
@@ -93,6 +94,8 @@ need separately qualified recipes; do not copy ARM64 binaries or emulate them
 silently. Each family has its own prefix and MPI/BLAS/graphics dependencies.
 Support tasks do not upgrade the main AiiDA interpreter. Source builds use the
 selected native compiler and retain logs; they do not start scientific jobs.
+
+Some x86-64 localhost plans reuse binary locks in `runtime-recipes/tigu/`. The local task installs them on localhost, in its own prefix. The local CP2K lock uses the conda-forge binaries for this architecture. Tigu retains its site-specific native rebuilds.
 
 ## Installation identity and retry
 

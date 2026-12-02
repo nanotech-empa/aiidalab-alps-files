@@ -1,0 +1,48 @@
+name: Native localhost runtimes
+on:
+  pull_request:
+    paths:
+      - runtime-catalog.yml
+      - 'runtime-recipes/**'
+      - scripts/install-local-runtime.py
+      - tests/localhost_runtime_smoke.py
+      - .github/workflows/test-localhost-runtimes.yml
+  workflow_dispatch:
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        family: [cp2k, support, render, block2, python_worker, banduppy, quantum, phonopy, wan2skeaf, pythtb, julia]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pyyaml
+      - name: Provision the native conda installer
+        if: contains(fromJSON('["cp2k","support","render","block2"]'), matrix.family)
+        run: |
+          case "$(uname -m)" in
+            aarch64) target=linux-aarch64; digest=3bb56786e21b9b24024f599fe9185b4a59dc3f9f59937a42311ee583adbbb23c ;;
+            x86_64) target=linux-64; digest=701f39c06f8e6a670a0e186c8479b9e5c0502a2f0cda6cef65d83bdd2875e8bd ;;
+            *) exit 1 ;;
+          esac
+          mkdir -p "$RUNNER_TEMP/tools"
+          cd "$RUNNER_TEMP/tools"
+          curl -fLsS --retry 3 -o micromamba "https://github.com/mamba-org/micromamba-releases/releases/download/2.10.0-0/micromamba-$target"
+          echo "$digest  micromamba" | sha256sum -c -
+          chmod +x micromamba
+          echo "$PWD" >> "$GITHUB_PATH"
+      - name: Install and verify the selected native recipe twice
+        run: python tests/localhost_runtime_smoke.py "${{ matrix.family }}" "$RUNNER_TEMP/localhost"
+      - name: Instantiate and verify the frozen ITensor engine
+        if: matrix.family == 'julia'
+        run: |
+          python scripts/prepare-itensor-runtime.py --compute-only --execute \
+            --julia "$RUNNER_TEMP/localhost/worker/bin/julia" --prefix "$RUNNER_TEMP/localhost/engine" \
+            --source-commit 4f7f2f963bacb5e870fc118842004e31609c7c55

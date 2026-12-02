@@ -1,6 +1,29 @@
 ---
 # Selected native runtimes; modern workers only, no retired research implementations.
 variables:
+    local_banduppy_recipe: "banduppy-1.0.0-cp312-aarch64.json"
+    local_block2_recipe: "block2-0.5.4-cp312-aarch64.json"
+    local_block2_sha256: "c5825a5d65b0a61112b14a8b54fe131673936eb2079d46ed78a0d63f72bae297"
+    local_cp2k_recipe: "cp2k-2026.2-linux-aarch64.json"
+    local_render_recipe: "cube-render-linux-aarch64.json"
+    local_julia_recipe: "julia-1.12.6-linux-aarch64.json"
+    local_support_recipe: "local-support-linux-aarch64.json"
+    local_support_sha256: "da7449eb9f781ca27d58446e9d2295d38b950aa738c858d09d5e41a39469593b"
+    local_phonopy_recipe: "phonopy-3.5.1-linux-aarch64.json"
+    local_phonopy_sha256: "c147207317a47fd2ce3d48447d4482b50a5365df4feba1bffc8d1a701390e0b7"
+    local_wan2skeaf_recipe: "wan2skeaf-0.2.1-cp312-aarch64.json"
+    local_wan2skeaf_sha256: "44f8778aa2e6645b28ed2d11b4afbf250d584e8f770220a16edaa7bffdc60321"
+    local_python_worker_recipe: "python-worker-cp312-aarch64.json"
+    local_pythtb_recipe: "pythtb-2.0.2-cp312-aarch64.json"
+    local_pythtb_sha256: "e172eccc1fec8e6612cdb1eeef36aac210376721f8401fe51e06add2a768e683"
+    local_quantum_recipe: "quantum-energy-cp312-aarch64.json"
+    local_block2_wheel_sha256: "c41922a5f4125a98f20d61c4c89e1d1aeda23293fb8c246097ff5b409a36e25c"
+    local_arch_name: "ARM64"
+    local_block2_python: "{local_python}"
+    local_block2_library_env: ""
+    local_pythtb_label: "pythtb-2.0.2-local-e172eccc1f"
+    local_wan2skeaf_prefix: "/home/jovyan/opt/native-runtimes/wan2skeaf-44f8778aa2-aarch64"
+    local_phonopy_prefix: "/home/jovyan/opt/native-runtimes/phonopy-c147207317-aarch64"
     tigu_empa_username: '{cscsuser}'
     tigu_ela_key: ''
     local_orca_root: /home/jovyan/opt/native-runtimes/orca-6.1.1-aarch64
@@ -18,7 +41,6 @@ variables:
     local_support_prefix: /home/jovyan/opt/native-runtimes/qe-support-20261116-aarch64
     tigu_python: /store/{tigu_empa_username}/opt/cpython-3.12.15-20261013/python/bin/python3.12
     tigu_orca_helpers: /store/{tigu_empa_username}/opt/orca-dyson-20261021
-    local_helper_bin: /home/jovyan/.local/bin
     local_render_prefix: /home/jovyan/opt/native-runtimes/cube-render-20261116-aarch64
     local_block2_prefix: /home/jovyan/opt/native-runtimes/block2-0.5.4-cp312-aarch64
     local_julia_prefix: /home/jovyan/opt/julia-1.12.6
@@ -138,13 +160,6 @@ runtime_settings:
         deployments:
             - hosted
             - personal
-    local_helper_bin:
-        description: App helper executables
-        deployments:
-            - personal
-        format: local_path
-        computers:
-            - mac-localhost
     local_render_prefix:
         description: Headless renderer prefix
         deployments:
@@ -543,7 +558,7 @@ codes:
     local_cp2k:
         computer: mac-localhost
         label: cp2k-2026.2-native
-        description: CP2K 2026.2 native ARM64, matching OpenMPI and data
+        description: CP2K 2026.2 native {local_arch_name}, matching OpenMPI and data
         filepath_executable: '{local_cp2k_executable}'
         default_calc_job_plugin: cp2k
         prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
@@ -594,7 +609,7 @@ codes:
         computer: mac-localhost
         label: phonopy-local
         description: phonopy-local in personal Linux container
-        filepath_executable: '{local_helper_bin}/phonopy'
+        filepath_executable: '{local_phonopy_prefix}/bin/phonopy'
         default_calc_job_plugin: phonopy.phonopy
         prepend_text: ''
         append_text: ''
@@ -602,7 +617,11 @@ codes:
         with_mpi: false
         deployments:
             - personal
-        install_help: See docs/runtime-installation.md and the personal Docker recreation guide. Resolve native executable paths before registration.
+        runtime_receipt:
+            path: '{local_phonopy_prefix}/empa-runtime.json'
+            recipe_sha256: '{local_phonopy_sha256}'
+            extras: {}
+        install_help: Select Localhost and apply the native phonopy recipe in Setup.
     local_critic2:
         computer: mac-localhost
         label: critic2-1.6-local
@@ -626,7 +645,7 @@ codes:
             - aarch64
         runtime_receipt:
             path: '{local_support_prefix}/empa-runtime.json'
-            recipe_sha256: da7449eb9f781ca27d58446e9d2295d38b950aa738c858d09d5e41a39469593b
+            recipe_sha256: '{local_support_sha256}'
             extras: {}
     local_wannier90:
         computer: mac-localhost
@@ -725,7 +744,7 @@ codes:
         computer: mac-localhost
         label: wan2skeaf-local
         description: wan2skeaf in personal Linux container
-        filepath_executable: '{local_helper_bin}/wan2skeaf'
+        filepath_executable: '{local_wan2skeaf_prefix}/bin/wan2skeaf'
         default_calc_job_plugin: skeaf.wan2skeaf
         prepend_text: ''
         append_text: ''
@@ -733,7 +752,11 @@ codes:
         with_mpi: false
         deployments:
             - personal
-        install_help: Install the native SKEAF program and the matching aiida-skeaf plugin/wan2skeaf entry point from the local-runtime guide.
+        runtime_receipt:
+            path: '{local_wan2skeaf_prefix}/empa-runtime.json'
+            recipe_sha256: '{local_wan2skeaf_sha256}'
+            extras: {}
+        install_help: Select Localhost and apply the native wan2skeaf recipe in Setup.
     local_orca_cube_render:
         computer: mac-localhost
         prepend_text: "export OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1"
@@ -751,27 +774,27 @@ codes:
         install_help: Use the same reviewed headless renderer recipe as Surfaces.
     local_block2:
         computer: mac-localhost
-        prepend_text: "export OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\nexport PYTHONPATH=\"{local_block2_prefix}/lib/python3.12/site-packages\""
+        prepend_text: "export OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\nexport PYTHONPATH=\"{local_block2_prefix}/lib/python3.12/site-packages\"{local_block2_library_env}"
         append_text: ''
         use_double_quotes: false
         with_mpi: false
         deployments: *id003
         architectures: *id004
         label: block2-0.5.4-local
-        description: Official Block2 0.5.4 cp312 ARM64 runtime
+        description: Official Block2 0.5.4 cp312 {local_arch_name} runtime
         filepath_executable: '{local_block2_prefix}/bin/block2main'
         default_calc_job_plugin: empa_orca.dmrg
         runtime_receipt:
             path: '{local_block2_prefix}/empa-runtime.json'
-            recipe_sha256: c5825a5d65b0a61112b14a8b54fe131673936eb2079d46ed78a0d63f72bae297
+            recipe_sha256: '{local_block2_sha256}'
             extras:
                 block2:
                     version: 0.5.4
-                    artifact_sha256: c41922a5f4125a98f20d61c4c89e1d1aeda23293fb8c246097ff5b409a36e25c
+                    artifact_sha256: '{local_block2_wheel_sha256}'
         install_help: The selected task installs official wheels with standard prefix ownership and qualified nested Block2 metadata.
         runtime_checks:
             - arguments:
-                  - '{local_python}'
+                  - '{local_block2_python}'
                   - -c
                   - import block2, pyblock2; from importlib.metadata import version; assert version('block2')=='0.5.4'; print('block2-native-import-ready')
               contains: block2-native-import-ready
@@ -1496,7 +1519,7 @@ codes:
               contains: block2-ready
     local_pythtb:
       computer: mac-localhost
-      label: pythtb-2.0.2-local-e172eccc1f
+      label: '{local_pythtb_label}'
       description: Native TB/MFH orbital and Wannier worker
       filepath_executable: '{local_pythtb_prefix}/bin/empa-tb-worker'
       default_calc_job_plugin: empa_tb.calculate
@@ -1509,10 +1532,10 @@ codes:
       architectures:
       - aarch64
       install_help: The selected task composes the exact native worker from the installed
-        reviewed app and locked ARM64 dependencies.
+        reviewed app and locked native dependencies.
       runtime_receipt:
         path: '{local_pythtb_prefix}/empa-pythtb-runtime.json'
-        recipe_sha256: e172eccc1fec8e6612cdb1eeef36aac210376721f8401fe51e06add2a768e683
+        recipe_sha256: '{local_pythtb_sha256}'
         extras:
           pythtb_worker:
             protocol: empa-pythtb/v1
@@ -1733,7 +1756,7 @@ setup_tasks:
         - '{local_python}'
         - '{config_files}/scripts/apply-local-pythtb.py'
         - --recipe
-        - '{config_files}/runtime-recipes/pythtb-2.0.2-cp312-aarch64.json'
+        - '{config_files}/runtime-recipes/{local_pythtb_recipe}'
         - --prefix
         - '{local_pythtb_prefix}'
         - --execute
@@ -1749,7 +1772,7 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/banduppy-1.0.0-cp312-aarch64.json'
+                  - '{config_files}/runtime-recipes/{local_banduppy_recipe}'
                   - --prefix
                   - '{local_banduppy_prefix}'
                   - --execute
@@ -1791,7 +1814,7 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/cp2k-2026.2-linux-aarch64.json'
+                  - '{config_files}/runtime-recipes/{local_cp2k_recipe}'
                   - --prefix
                   - '{local_cp2k_prefix}'
                   - --execute
@@ -1809,9 +1832,43 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/cube-render-linux-aarch64.json'
+                  - '{config_files}/runtime-recipes/{local_render_recipe}'
                   - --prefix
                   - '{local_render_prefix}'
+                  - --execute
+              stream: true
+              timeout: 7200
+    local_phonopy_runtime:
+        computer: mac-localhost
+        codes:
+            - local_phonopy
+        local_runtime_installer: true
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/install-local-runtime.py'
+                  - --recipe
+                  - '{config_files}/runtime-recipes/{local_phonopy_recipe}'
+                  - --prefix
+                  - '{local_phonopy_prefix}'
+                  - --execute
+              stream: true
+              timeout: 7200
+    local_wan2skeaf_runtime:
+        computer: mac-localhost
+        codes:
+            - local_wan2skeaf
+        local_runtime_installer: true
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/install-local-runtime.py'
+                  - --recipe
+                  - '{config_files}/runtime-recipes/{local_wan2skeaf_recipe}'
+                  - --prefix
+                  - '{local_wan2skeaf_prefix}'
                   - --execute
               stream: true
               timeout: 7200
@@ -1826,7 +1883,7 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/block2-0.5.4-cp312-aarch64.json'
+                  - '{config_files}/runtime-recipes/{local_block2_recipe}'
                   - --prefix
                   - '{local_block2_prefix}'
                   - --execute
@@ -1844,7 +1901,7 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/julia-1.12.6-linux-aarch64.json'
+                  - '{config_files}/runtime-recipes/{local_julia_recipe}'
                   - --prefix
                   - '{local_julia_prefix}'
                   - --execute
@@ -1949,7 +2006,7 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/local-support-linux-aarch64.json'
+                  - '{config_files}/runtime-recipes/{local_support_recipe}'
                   - --prefix
                   - '{local_support_prefix}'
                   - --execute
@@ -2194,7 +2251,7 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/python-worker-cp312-aarch64.json'
+                  - '{config_files}/runtime-recipes/{local_python_worker_recipe}'
                   - --prefix
                   - '{local_python_worker_prefix}'
                   - --execute
@@ -2296,7 +2353,7 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/quantum-energy-cp312-aarch64.json'
+                  - '{config_files}/runtime-recipes/{local_quantum_recipe}'
                   - --prefix
                   - '{local_quantum_prefix}'
                   - --execute
@@ -2347,8 +2404,67 @@ setup_tasks:
 localhost_platforms:
     x86_64:
         computer: mac-localhost
-        codes: [local_orca, local_orca_plot, local_orca_2json, local_orca_tools, local_orca_dyson]
+        codes:
+            - local_bader
+            - local_banduppy
+            - local_block2
+            - local_cp2k
+            - local_cp2k_unfolding
+            - local_critic2
+            - local_cubehandler
+            - local_itensor_gs
+            - local_itensor_segment
+            - local_orca
+            - local_orca_2json
+            - local_orca_cube_render
+            - local_orca_dyson
+            - local_orca_plot
+            - local_orca_tools
+            - local_overlap
+            - local_phonopy
+            - local_ppafm
+            - local_pythonjob
+            - local_pythtb
+            - local_quantum_energy
+            - local_skeaf
+            - local_sparse_overlap
+            - local_stm
+            - local_wan2skeaf
+            - local_wannier90
         variables:
+            local_banduppy_recipe: "tigu/banduppy.json"
+            local_block2_recipe: "tigu/block2.json"
+            local_block2_sha256: "47d160a62ae6a9e52a8728c6fececfa6e01633d95e82c97f60a256fd58fd6c90"
+            local_cp2k_recipe: "cp2k-2026.2-linux-x86_64.json"
+            local_render_recipe: "tigu/render.json"
+            local_julia_recipe: "tigu/julia.json"
+            local_support_recipe: "tigu/support.json"
+            local_support_sha256: "4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b"
+            local_phonopy_recipe: "phonopy-3.5.1-linux-x86_64.json"
+            local_phonopy_sha256: "18cd92daa4ec70a929b00c0036b050772a7f4118be6cab61157c281fc72c2815"
+            local_wan2skeaf_recipe: "tigu/conversion.json"
+            local_wan2skeaf_sha256: "dc1192119d8cf8c0c62a0b26e4400c7f057a0e7b16bb540a4199741d33c86f7c"
+            local_python_worker_recipe: "tigu/python.json"
+            local_pythtb_recipe: "tigu/pythtb.json"
+            local_pythtb_sha256: "6a338b742559ffb147a32c1c7d69f1dec92e177163602e9be3388b8137cf5391"
+            local_quantum_recipe: "tigu/quantum.json"
+            local_block2_wheel_sha256: "240162da39913157e99f0c7e8be80f94efc2efff876b1cca685e8bcc39be636a"
+            local_arch_name: "x86-64"
+            local_block2_python: "{local_block2_prefix}/bin/python"
+            local_block2_library_env: "\nexport LD_LIBRARY_PATH=\"{local_block2_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\""
+            local_pythtb_label: "pythtb-2.0.2-local-6a338b7425"
+            local_wan2skeaf_prefix: "/home/jovyan/opt/native-runtimes/wan2skeaf-dc1192119d-x86_64"
+            local_phonopy_prefix: "/home/jovyan/opt/native-runtimes/phonopy-18cd92daa4-x86_64"
+            local_python_worker_prefix: "/home/jovyan/opt/native-runtimes/qe-pp-python-cp312-x86_64"
+            local_cp2k_prefix: "/home/jovyan/opt/native-runtimes/cp2k-2026.2-x86_64"
+            local_render_prefix: "/home/jovyan/opt/native-runtimes/cube-render-20261116-x86_64"
+            local_block2_prefix: "/home/jovyan/opt/native-runtimes/block2-0.5.4-cp312-x86_64"
+            local_julia_prefix: "/home/jovyan/opt/julia-1.12.6-x86_64"
+            local_model_prefix: "/home/jovyan/opt/native-runtimes/itensor-julia-1.12.6-82e919f11c29-x86_64"
+            local_banduppy_prefix: "/home/jovyan/opt/native-runtimes/banduppy-1.0.0-cp312-x86_64"
+            local_pythtb_prefix: "/home/jovyan/opt/native-runtimes/pythtb-2.0.2-6a338b7425-x86_64"
+            local_quantum_prefix: "/home/jovyan/opt/native-runtimes/quantum-energy-4d92f718-x86_64"
+            local_support_prefix: "/home/jovyan/opt/native-runtimes/qe-support-20261116-x86_64"
             local_orca_root: /home/jovyan/opt/native-runtimes/orca-6.1.1-x86_64
             local_orca_mpi: /home/jovyan/opt/native-runtimes/openmpi-4.1.8-x86_64
             local_orca_mpi_recipe: openmpi-4.1.8-linux-x86_64.json
