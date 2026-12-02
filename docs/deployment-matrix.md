@@ -1,8 +1,9 @@
 # Complete EMPA deployment matrix
 
 This is the selected setup/catalog scope, not an installation or scientific
-qualification receipt. Localhost is **Linux aarch64 inside Docker on Apple
-Silicon**, Tigu is Linux x86_64, and Daint is Linux aarch64/GH200. Use native
+qualification receipt. The full localhost catalog targets **Linux aarch64 inside
+Docker**. Linux x86_64 additionally has native ORCA and helper recipes. Tigu
+is Linux x86_64, and Daint is Linux aarch64/GH200. Use native
 artifacts and machine-matched MPI. Never infer exclusion from a missing recipe.
 
 | Runtime | Mac Docker localhost | Tigu | Daint |
@@ -15,7 +16,7 @@ artifacts and machine-matched MPI. Never infer exclusion from a missing recipe.
 | Bader, Critic2, Wannier90, SKEAF and conversions | Install missing support programs; reuse verified existing ones | Support module | Existing suitable uenv or maintained shared support image |
 | Phonopy, PPAFM | Native selected runtime | Support module | Suitable existing/shared uenv |
 | CubeHandler/rendering | Native full graphics closure | Dedicated module | Modern shared headless rendering uenv |
-| ORCA, plot, 2json | User-supplied licensed archive and exact matching MPI | Existing licensed site distribution exposed through module | **Excluded** |
+| ORCA, plot, 2json | Authorized native download (ARM64 or x86-64) and matching MPI | Existing licensed site distribution exposed through module | **Excluded** |
 | ORCA tools/Dyson | Selected modern helpers | Dedicated module | No ORCA runtime provisioned |
 | Block2/modern DMRG | Standard prefix and required metadata | Native module | Shared standard prefix/native runtime; application qualification pending |
 | Julia/ITensor/Model | Exact engine/Project/Manifest/depot and supported GUI bindings | Same frozen engine and native modules | Shared libraries/runtime; private engine remains access-controlled |

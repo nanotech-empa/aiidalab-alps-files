@@ -39,7 +39,7 @@ and records the chosen revision. Changed choices/revision require inspection aga
 | Block2 | block2-0.5.4-cp312-aarch64: standard pip prefix, official native wheel and numerical dependencies, native import checks and nested Code metadata. |
 | Rendering | cube-render-linux-aarch64: official current PyVista/VTK/Mesa and selected CubeHandler source. CPU EGL/llvmpipe, one thread; no X server or copied old OSMesa path. |
 | Julia/Model | Official Julia1.12.6 artifact, then exact backend4f7f2f963bacb5e870fc118842004e31609c7c55 source and committed Project/Manifest in a private depot. |
-| ORCA | Your licensed ARM64 archive; source-built matching OpenMPI4.1.8 with native C/C++/Fortran and numeric-type probe. |
+| ORCA | Authorized native archive for ARM64 or x86-64, source-built matching OpenMPI4.1.8 with native C/C++/Fortran and numeric-type probe. |
 | Support | Official Bader1.0.5, Wannier904.0.3, SKEAF1.3.0; official Critic2 tag1.6 and PPAFM0.4.1 source builds with native compilers. |
 | Quantum energy | Source-locked modern quantum-energy/v1 SDK worker, native numerical/SDK imports and manifest identity. No hardware-provider calls or credentials. |
 | wan2skeaf | Official aiidaplugins/aiida-skeaf v0.2.1 converter source and licence with NumPy/SciPy; reuse the app-provided console command when already available. |
@@ -127,11 +127,14 @@ and engine-content guards. No `pip install -e` workaround is required.
 
 ## Licensed ORCA and MPI
 
-Supply the licensed ORCA6.1.1 Linux ARM64 archive yourself. The catalog records
-SHA-256927c9f165ac6ec7547d543215a5d02c662c691c1659ba5bcd3d687817e8a6757
-for that exact distribution. Other releases/archives need an explicit catalog
-selection and validation, not relabelling as6.1.1. No licensed archive or secret
-is in this repository.
+Setup downloads the licensed ORCA 6.1.1 shared archive through the user's
+authorized channel. Linux ARM64 and x86-64 use different archives, installation
+prefixes and compiler toolchains. The x86-64 plan selects the generic build so
+that it does not require AVX2. The archive identities are pinned in
+`runtime-catalog.yml`. The SHA-256 of the x86-64 build is independently
+recorded in the [Nix-QChem packaging recipe](https://github.com/Nix-QChem/NixOS-QChem/blob/3b9c20ea4abb2dc8a924c942b5add74aef25f06f/pkgs/by-name/orca/package.nix).
+The repository contains the recipes and public artifact identities. Vendor
+access is available from the [official distribution channels](https://www.faccts.de/orca-6-1-1/).
 
 The selected task validates the archive before installing MPI. OpenMPI4.1.8 is
 built from its official hashed release source with native C/C++/Fortran, including

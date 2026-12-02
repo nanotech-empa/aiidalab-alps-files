@@ -26,6 +26,9 @@ variables:
     local_banduppy_prefix: /home/jovyan/opt/native-runtimes/banduppy-1.0.0-cp312-aarch64
     local_default_mpi: '1'
     local_memory_kib: '1048576'
+    local_orca_archive_name: orca_6_1_1_linux_arm64_shared_openmpi418.tar.xz
+    local_orca_mpi_recipe: openmpi-4.1.8-linux-aarch64.json
+    local_orca_helper_bin: '{local_helper_bin}'
     local_orca_archive: ''
     local_orca_archive_sha256: 927c9f165ac6ec7547d543215a5d02c662c691c1659ba5bcd3d687817e8a6757
     tigu_stack_root: /store/{tigu_empa_username}/opt/empa-stack-20261116
@@ -320,7 +323,7 @@ codes:
         description: orca-6.1.1 on mac-localhost
         filepath_executable: '{local_orca_root}/orca'
         default_calc_job_plugin: orca.orca
-        prepend_text: "export PATH=\"{local_orca_mpi}/bin:{local_orca_root}:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_orca_mpi}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
+        prepend_text: "export PATH=\"{local_orca_mpi}/bin:{local_orca_root}:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_orca_mpi}/lib:{local_orca_root}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
             \nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\nexport OMPI_MCA_osc_sm_backing_directory=\"$PWD\"\n"
         append_text: ''
         use_double_quotes: false
@@ -342,7 +345,7 @@ codes:
         description: orca-plot-6.1.1 on mac-localhost
         filepath_executable: '{local_orca_root}/orca_plot'
         default_calc_job_plugin: empa_orca.orbital_cubes
-        prepend_text: "export PATH=\"{local_orca_mpi}/bin:{local_orca_root}:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_orca_mpi}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
+        prepend_text: "export PATH=\"{local_orca_mpi}/bin:{local_orca_root}:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_orca_mpi}/lib:{local_orca_root}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
             \nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\nexport OMPI_MCA_osc_sm_backing_directory=\"$PWD\"\n"
         append_text: ''
         use_double_quotes: false
@@ -357,7 +360,7 @@ codes:
         description: orca-2json-6.1.1 on mac-localhost
         filepath_executable: '{local_orca_root}/orca_2json'
         default_calc_job_plugin: empa_orca.orbital_catalog
-        prepend_text: "export PATH=\"{local_orca_mpi}/bin:{local_orca_root}:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_orca_mpi}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
+        prepend_text: "export PATH=\"{local_orca_mpi}/bin:{local_orca_root}:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_orca_mpi}/lib:{local_orca_root}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
             \nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\nexport OMPI_MCA_osc_sm_backing_directory=\"$PWD\"\n"
         append_text: ''
         use_double_quotes: false
@@ -673,7 +676,7 @@ codes:
         computer: mac-localhost
         label: orca-tools
         description: ORCA tools helper on mac-localhost
-        filepath_executable: '{local_helper_bin}/orca-tools'
+        filepath_executable: '{local_orca_helper_bin}/orca-tools'
         default_calc_job_plugin: empa_orca.electronic_storage
         prepend_text: "export OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1"
         append_text: ''
@@ -687,7 +690,7 @@ codes:
         computer: mac-localhost
         label: orca-dyson
         description: ORCA dyson helper on mac-localhost
-        filepath_executable: '{local_helper_bin}/orca-dyson'
+        filepath_executable: '{local_orca_helper_bin}/orca-dyson'
         default_calc_job_plugin: empa_orca.dyson
         prepend_text: "export OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1"
         append_text: ''
@@ -1889,7 +1892,7 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/openmpi-4.1.8-linux-aarch64.json'
+                  - '{config_files}/runtime-recipes/{local_orca_mpi_recipe}'
                   - --prefix
                   - '{local_orca_mpi}'
                   - --execute
@@ -2318,3 +2321,33 @@ setup_tasks:
                   - '{tigu_stack_source_id}'
               stream: true
               timeout: 7500
+
+# Native Localhost plans. These apply only to the named local computer.
+localhost_platforms:
+    x86_64:
+        computer: mac-localhost
+        codes: [local_orca, local_orca_plot, local_orca_2json, local_orca_tools, local_orca_dyson]
+        variables:
+            local_orca_root: /home/jovyan/opt/native-runtimes/orca-6.1.1-x86_64
+            local_orca_mpi: /home/jovyan/opt/native-runtimes/openmpi-4.1.8-x86_64
+            local_orca_mpi_recipe: openmpi-4.1.8-linux-x86_64.json
+            local_orca_archive_name: orca_6_1_1_linux_x86-64_shared_openmpi418.tar.xz
+            local_orca_archive_sha256: a0bc1d6d2c3c00620367bbc5dbf2b3a7018abc92d1ff65f06cec46f75350b9be
+            local_orca_helper_bin: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-x86_64/bin
+        setup_tasks:
+            local_x86_orca_helpers:
+                computer: mac-localhost
+                codes: [local_orca_tools, local_orca_dyson]
+                local_runtime_installer: true
+                commands:
+                    - type: local
+                      arguments:
+                          - '{local_python}'
+                          - '{config_files}/scripts/install-local-runtime.py'
+                          - --recipe
+                          - '{config_files}/runtime-recipes/tigu/helpers.json'
+                          - --prefix
+                          - /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-x86_64
+                          - --execute
+                      stream: true
+                      timeout: 3600

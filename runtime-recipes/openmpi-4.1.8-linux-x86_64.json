@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "id": "openmpi-4.1.8-linux-x86_64",
+  "kind": "conda",
+  "architecture": "x86_64",
+  "qualification": "matching-ORCA-MPI-native-build-and-ABI-qualification-pending",
+  "artifacts": [
+    {
+      "name": "libgcc-devel_linux-64",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/libgcc-devel_linux-64-15.3.0-h2b852eb_107.conda",
+      "sha256": "5200a1402eb3c3e9b0e4ba38b3cf163be136d020a15477fb86ce6e754d3ae515"
+    },
+    {
+      "name": "libstdcxx-devel_linux-64",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/libstdcxx-devel_linux-64-15.3.0-hb2c5482_107.conda",
+      "sha256": "4b2d94a9abf2feedea354e4256756c5dc255b84080e7faed9a324a101cf20e74"
+    },
+    {
+      "name": "kernel-headers_linux-64",
+      "version": "4.18.0",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/kernel-headers_linux-64-4.18.0-he073ed8_9.conda",
+      "sha256": "41557eeadf641de6aeae49486cef30d02a6912d8da98585d687894afd65b356a"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026e",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/tzdata-2026e-h5d301ff_0.conda",
+      "sha256": "2b7ca858879f183ce2dcc65b300f48a0133d5430550f35b23d80d405a0788dbf"
+    },
+    {
+      "name": "sysroot_linux-64",
+      "version": "2.28",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/sysroot_linux-64-2.28-h4ee821c_9.conda",
+      "sha256": "c47299fe37aebb0fcf674b3be588e67e4afb86225be4b0d452c7eb75c086b851"
+    },
+    {
+      "name": "libgomp",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda",
+      "sha256": "92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758"
+    },
+    {
+      "name": "libzlib",
+      "version": "1.3.2",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libzlib-1.3.2-h25fd6f3_3.conda",
+      "sha256": "eb8a0db0aa570124f7d2a93d7c7f596e3390df5e047818d873baad32985fc736"
+    },
+    {
+      "name": "_openmp_mutex",
+      "version": "4.5",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda",
+      "sha256": "1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9"
+    },
+    {
+      "name": "zstd",
+      "version": "1.5.7",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/zstd-1.5.7-hb78ec9c_7.conda",
+      "sha256": "47d682b9f6d6ec9eb1a6e6c3e75ea6273e899e78fb7fc59f81d39745009fbc60"
+    },
+    {
+      "name": "libgcc",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda",
+      "sha256": "e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea"
+    },
+    {
+      "name": "ld_impl_linux-64",
+      "version": "2.46.1",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/ld_impl_linux-64-2.46.1-default_hbd61a6d_103.conda",
+      "sha256": "901649b1edbe841fd4ee7e2d491a05184ed540eb01cdae506872f344babc1d28"
+    },
+    {
+      "name": "libgfortran5",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-16.2.0-h6b99dfc_7.conda",
+      "sha256": "04dbab12c925b92977bb835dd2f5eda413607afa79f95a554e5a04b07a380322"
+    },
+    {
+      "name": "libstdcxx",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libstdcxx-16.2.0-h934c35e_7.conda",
+      "sha256": "fa7018298629fc429971fffd6ecba3d27a7b02e4e890d6a93ea01ffebe8cb745"
+    },
+    {
+      "name": "libxcrypt",
+      "version": "4.4.38",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libxcrypt-4.4.38-h280c20c_0.conda",
+      "sha256": "f7e9292dd219a6435bbb1223da9586c3e70d66d169c5a92f08db3f2127df04e9"
+    },
+    {
+      "name": "make",
+      "version": "4.4.1",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/make-4.4.1-h1114479_4.conda",
+      "sha256": "d6a81e5c142d7be6a992f618097351e7996f81a6295045df3f9b4f498e1066a8"
+    },
+    {
+      "name": "binutils_impl_linux-64",
+      "version": "2.46.1",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/binutils_impl_linux-64-2.46.1-default_hfdba357_103.conda",
+      "sha256": "98f9ddc6dc5d56a824b7eaea5bab6ad4bb47642288fc70d6b1b4024ac39d5595"
+    },
+    {
+      "name": "libsanitizer",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libsanitizer-15.3.0-h54950a5_7.conda",
+      "sha256": "9e5518e38502568f4591be965d48c1a3f79e2da4d74567f1a62e00244cf40222"
+    },
+    {
+      "name": "gcc_impl_linux-64",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/gcc_impl_linux-64-15.3.0-h6ad849d_7.conda",
+      "sha256": "3c6deaf411a00aef601fb37f3a5e00aa4b85bace1fd2ebad347033aadc543c55"
+    },
+    {
+      "name": "conda-gcc-specs",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/conda-gcc-specs-15.3.0-h8846f6e_7.conda",
+      "sha256": "395a5928fc78e8545afdb4e9bf074cf90e37ff8287a1f34cd98c9350da6c3095"
+    },
+    {
+      "name": "gxx_impl_linux-64",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/gxx_impl_linux-64-15.3.0-h90d9265_7.conda",
+      "sha256": "23e396ca14d05c645f431175379ec010676827d0b7791131ef4f1422f522a755"
+    },
+    {
+      "name": "gfortran_impl_linux-64",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/gfortran_impl_linux-64-15.3.0-h27ced10_7.conda",
+      "sha256": "944f5bd6737a4bb6b079f228ef6eaf7f5c9ce6ac76ccdfef71e95fd940b14870"
+    },
+    {
+      "name": "gcc",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/gcc-15.3.0-hc6a0c74_7.conda",
+      "sha256": "f362d14caab740de46f60d5ca8a4340066704ff573bc0a618030ceca3a2b7f87"
+    },
+    {
+      "name": "gxx",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/gxx-15.3.0-hc6a0c74_7.conda",
+      "sha256": "b4d8243c72c114f3bc5189659f0ad7745d35b3c08fbd529d7dd32b7fbb631a5e"
+    },
+    {
+      "name": "gfortran",
+      "version": "15.3.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/gfortran-15.3.0-hc6a0c74_7.conda",
+      "sha256": "028881b2debf0f2121782864d1739be89b9f36525e131d310811c355184fa661"
+    },
+    {
+      "name": "c-compiler",
+      "version": "2.0.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/c-compiler-2.0.0-ha29393d_1.conda",
+      "sha256": "5cd81412b7e1374836fd9f4b6a3665ea0f65d55b8ef82d497de010ff8f609bc8"
+    },
+    {
+      "name": "cxx-compiler",
+      "version": "2.0.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/cxx-compiler-2.0.0-hdab9b82_1.conda",
+      "sha256": "ea3f05dc546a655569f40f0fbfe382790ae48baef85dd7dc04eadc7e48116324"
+    },
+    {
+      "name": "fortran-compiler",
+      "version": "2.0.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/fortran-compiler-2.0.0-h0f4f740_1.conda",
+      "sha256": "de9a1d24ad7460ba4d7d9c8cb190fb034ac48c595b2522b68ad326f2f0cb0fa7"
+    },
+    {
+      "name": "perl",
+      "version": "5.32.1",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/perl-5.32.1-9_h7cc23a3_perl5.conda",
+      "sha256": "d81859fc9f6fe6a49175403d3ddf93ba8038cb4f12664bc4cf628d200b664bd4"
+    },
+    {
+      "name": "openmpi",
+      "version": "4.1.8",
+      "type": "native-source",
+      "url": "https://download.open-mpi.org/release/open-mpi/v4.1/openmpi-4.1.8.tar.bz2",
+      "sha256": "466f68e3132a1dc02710cc2011fafced8336d98359fa2dae4dddcfd5719f12a9"
+    }
+  ],
+  "native_builds": [
+    {
+      "artifact": "openmpi",
+      "archive_root": "openmpi-4.1.8",
+      "environment": {
+        "CC": "@PREFIX@/bin/x86_64-conda-linux-gnu-cc",
+        "CXX": "@PREFIX@/bin/x86_64-conda-linux-gnu-c++",
+        "FC": "@PREFIX@/bin/x86_64-conda-linux-gnu-gfortran",
+        "F77": "@PREFIX@/bin/x86_64-conda-linux-gnu-gfortran"
+      },
+      "commands": [
+        [
+          "@SOURCE@/configure",
+          "--prefix=@PREFIX@",
+          "--enable-mpi-fortran"
+        ],
+        [
+          "make",
+          "-j2"
+        ],
+        [
+          "make",
+          "install"
+        ]
+      ]
+    }
+  ],
+  "executables": [
+    "bin/mpirun",
+    "bin/mpicc",
+    "bin/ompi_info"
+  ],
+  "checks": [
+    [
+      "@PREFIX/bin/mpirun",
+      "--version"
+    ],
+    [
+      "@PREFIX/bin/ompi_info",
+      "--parsable"
+    ]
+  ]
+}

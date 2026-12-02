@@ -293,7 +293,10 @@ def test_all_versioned_artifacts_have_hashes_and_expected_owners():
     root = Path(__file__).parents[1] / "runtime-recipes"
     for path in root.glob("*.json"):
         data = json.loads(path.read_text())
-        assert data["schema"] == 1 and data["architecture"] == "aarch64"
+        expected_arch = (
+            "x86_64" if path.name == "openmpi-4.1.8-linux-x86_64.json" else "aarch64"
+        )
+        assert data["schema"] == 1 and data["architecture"] == expected_arch
         assert data["artifacts"]
         assert len({x["url"] for x in data["artifacts"]}) == len(data["artifacts"])
         for spec in data["artifacts"]:
