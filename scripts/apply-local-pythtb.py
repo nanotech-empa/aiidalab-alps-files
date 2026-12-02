@@ -1,4 +1,4 @@
-"""Compose the source-matching native PythTB worker for a local ARM64 instance.
+"""Compose the source-matching native PythTB worker for a native Linux localhost.
 
 Reuse the maintained wheel builder, locked dependencies and receipt owner.
 Planning never fetches, builds, installs, registers a Code or runs science.

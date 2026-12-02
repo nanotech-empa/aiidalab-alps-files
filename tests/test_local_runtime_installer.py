@@ -137,6 +137,10 @@ def test_standard_prefix_and_scoped_environment(recipe, tmp_path, monkeypatch):
         json.loads((prefix / "empa-runtime.json").read_text())["status"]
         == "INSTALLED_AND_CHECKED"
     )
+    font_cache = prefix / "var/cache/fontconfig/render.cache-8"
+    font_cache.parent.mkdir(parents=True)
+    font_cache.write_bytes(b"generated during first render")
+    installer.install(path, prefix, True)
     (prefix / "bin/worker").write_text("changed")
     with pytest.raises(ValueError, match="file changed"):
         installer.install(path, prefix, True)

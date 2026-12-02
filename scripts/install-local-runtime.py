@@ -1,4 +1,4 @@
-"""Install one reviewed Linux ARM64 runtime, never the active app environment.
+"""Install one reviewed native Linux runtime, never the active app environment.
 
 Recipes and complete artifact identities live beside this script in Git. The
 default is a plan; --execute claims a new prefix. Existing or interrupted
@@ -44,7 +44,9 @@ def installed_files(prefix):
         if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
             continue
         relative = path.relative_to(prefix).as_posix()
-        if relative == "empa-runtime.json":
+        if relative == "empa-runtime.json" or relative.startswith(
+            "var/cache/fontconfig/"
+        ):
             continue
         stat = path.stat()
         key = (stat.st_dev, stat.st_ino)
@@ -382,8 +384,24 @@ def install(recipe_path, prefix, execute=False):
         ):
             fail("Existing runtime has a different or incomplete recipe.")
         if execute:
-            if installed_files(prefix) != receipt.get("verified_files"):
-                fail("Installed runtime file changed, is missing or is unexpected.")
+            current = installed_files(prefix)
+            saved = receipt["verified_files"]
+            # Older receipts can include fontconfig caches created while installing.
+            saved = {
+                key: value
+                for key, value in saved.items()
+                if not key.startswith("var/cache/fontconfig/")
+            }
+            if current != saved:
+                changed = sorted(
+                    path
+                    for path in current.keys() | saved.keys()
+                    if current.get(path) != saved.get(path)
+                )
+                fail(
+                    "Installed runtime file changed, is missing or is unexpected: "
+                    + ", ".join(changed[:12])
+                )
             verify(prefix, recipe, env, log)
         return {
             "status": "MATCHING_EXISTING_RUNTIME",
