@@ -6,6 +6,7 @@ import math
 import os
 import platform
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -88,6 +89,30 @@ def cp2k_energy(prefix, work, code):
     print("H2 total energies in Hartree (one and two ranks):", energies, flush=True)
 
 
+def check_spm_codes(prefix, work, codes):
+    # Reproduce a notebook-side installation taking precedence over the native copy.
+    shadow = work / "notebook-packages"
+    shadow.mkdir()
+    (shadow / "cp2k_spm_tools.py").write_text("raise RuntimeError('wrong SPM environment')")
+    variables = {
+        "{local_cp2k_prefix}": str(prefix),
+        "{local_spm_bin}": str(prefix / "bin"),
+        "{config_files}": str(ROOT),
+    }
+    for key in ("local_cp2k_unfolding", "local_overlap", "local_sparse_overlap", "local_stm"):
+        code = codes[key]
+        for check in code["runtime_checks"]:
+            cmd = code["prepend_text"] + "\n" + shlex.join(check["arguments"])
+            for name, value in variables.items():
+                cmd = cmd.replace(name, value)
+            output = subprocess.check_output(
+                ["/bin/bash", "-ec", cmd], cwd=work, text=True,
+                env={**os.environ, "PYTHONPATH": str(shadow)},
+            )
+            assert check["contains"] in output, (key, output)
+        print("Verified", key, flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("family")
@@ -117,6 +142,7 @@ def main():
     before = marker.read_bytes()
     assert json.loads(before)["status"] == "INSTALLED_AND_CHECKED"
     if args.family == "cp2k":
+        check_spm_codes(prefix, args.directory, config["codes"])
         cp2k_energy(prefix, args.directory / "h2", config["codes"]["local_cp2k"])
     elif args.family == "render":
         subprocess.run(

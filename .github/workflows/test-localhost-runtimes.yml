@@ -5,6 +5,7 @@ on:
       - runtime-catalog.yml
       - 'runtime-recipes/**'
       - scripts/install-local-runtime.py
+      - scripts/check-cp2k-spm.py
       - tests/localhost_runtime_smoke.py
       - .github/workflows/test-localhost-runtimes.yml
   workflow_dispatch:

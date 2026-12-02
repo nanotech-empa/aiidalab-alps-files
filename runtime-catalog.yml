@@ -446,18 +446,16 @@ codes:
         description: stm-source-a0e486a on mac-localhost
         filepath_executable: '{local_spm_bin}/cp2k-stm-sts-wfn'
         default_calc_job_plugin: nanotech_empa.stm
-        prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
+        prepend_text: &local_spm_environment "unset PYTHONPATH PYTHONHOME\nexport PYTHONNOUSERSITE=1\nexport MPLBACKEND=Agg\nexport PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
             \nexport OMPI_MCA_pml=ob1\nexport OMPI_MCA_btl=self,sm\nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
         append_text: ''
         use_double_quotes: false
         runtime_checks:
-            - arguments:
-                  - '{local_cp2k_prefix}/bin/python'
-                  - -c
-                  - import json; from importlib.metadata import distribution; import mpi4py, cp2k_spm_tools; direct=json.loads(distribution('cp2k-spm-tools').read_text('direct_url.json'));
-                    assert direct.get('archive_info',{}).get('hashes',{}).get('sha256') == '0b41980194f8ba0d25c13f03c4cea494f95f02176b4231c6a16535abd84bd44b';
-                    print('spm-ready')
+            - &local_spm_source_check
+              arguments: ['{local_cp2k_prefix}/bin/python', '{config_files}/scripts/check-cp2k-spm.py']
               contains: spm-ready
+            - arguments: ['{local_spm_bin}/cp2k-stm-sts-wfn', --help]
+              contains: 'usage:'
         deployments:
             - personal
         install_help: Apply installs the native CP2K 2026.2 OpenMPI build with matching data and SPM tools.
@@ -470,18 +468,13 @@ codes:
         description: overlap-source-a0e486a on mac-localhost
         filepath_executable: '{local_spm_bin}/cp2k-overlap-from-wfns'
         default_calc_job_plugin: nanotech_empa.overlap
-        prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
-            \nexport OMPI_MCA_pml=ob1\nexport OMPI_MCA_btl=self,sm\nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
+        prepend_text: *local_spm_environment
         append_text: ''
         use_double_quotes: false
         runtime_checks:
-            - arguments:
-                  - '{local_cp2k_prefix}/bin/python'
-                  - -c
-                  - import json; from importlib.metadata import distribution; import mpi4py, cp2k_spm_tools; direct=json.loads(distribution('cp2k-spm-tools').read_text('direct_url.json'));
-                    assert direct.get('archive_info',{}).get('hashes',{}).get('sha256') == '0b41980194f8ba0d25c13f03c4cea494f95f02176b4231c6a16535abd84bd44b';
-                    print('spm-ready')
-              contains: spm-ready
+            - *local_spm_source_check
+            - arguments: ['{local_spm_bin}/cp2k-overlap-from-wfns', --help]
+              contains: 'usage:'
         deployments:
             - personal
         install_help: Apply installs the native CP2K 2026.2 OpenMPI build with matching data and SPM tools.
@@ -494,18 +487,13 @@ codes:
         description: sparse_overlap-source-a0e486a on mac-localhost
         filepath_executable: '{local_spm_bin}/cp2k-overlap-to-sparse-npz'
         default_calc_job_plugin: nanotech_empa.sparse_overlap
-        prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
-            \nexport OMPI_MCA_pml=ob1\nexport OMPI_MCA_btl=self,sm\nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
+        prepend_text: *local_spm_environment
         append_text: ''
         use_double_quotes: false
         runtime_checks:
-            - arguments:
-                  - '{local_cp2k_prefix}/bin/python'
-                  - -c
-                  - import json; from importlib.metadata import distribution; import mpi4py, cp2k_spm_tools; direct=json.loads(distribution('cp2k-spm-tools').read_text('direct_url.json'));
-                    assert direct.get('archive_info',{}).get('hashes',{}).get('sha256') == '0b41980194f8ba0d25c13f03c4cea494f95f02176b4231c6a16535abd84bd44b';
-                    print('spm-ready')
-              contains: spm-ready
+            - *local_spm_source_check
+            - arguments: ['{local_spm_bin}/cp2k-overlap-to-sparse-npz', --help]
+              contains: 'usage:'
         deployments:
             - personal
         install_help: Apply installs the native CP2K 2026.2 OpenMPI build with matching data and SPM tools.
@@ -518,18 +506,13 @@ codes:
         description: cp2k_unfolding-source-a0e486a on mac-localhost
         filepath_executable: '{local_spm_bin}/cp2k-unfold-wfn-sparse-mpi'
         default_calc_job_plugin: nanotech_empa.cp2k_unfolding
-        prepend_text: "export PATH=\"{local_cp2k_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_cp2k_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
-            \nexport OMPI_MCA_pml=ob1\nexport OMPI_MCA_btl=self,sm\nexport CP2K_DATA_DIR=\"{local_cp2k_prefix}/share/cp2k/data\"\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexport MKL_NUM_THREADS=1\n"
+        prepend_text: *local_spm_environment
         append_text: ''
         use_double_quotes: false
         runtime_checks:
-            - arguments:
-                  - '{local_cp2k_prefix}/bin/python'
-                  - -c
-                  - import json; from importlib.metadata import distribution; import mpi4py, cp2k_spm_tools; direct=json.loads(distribution('cp2k-spm-tools').read_text('direct_url.json'));
-                    assert direct.get('archive_info',{}).get('hashes',{}).get('sha256') == '0b41980194f8ba0d25c13f03c4cea494f95f02176b4231c6a16535abd84bd44b';
-                    print('spm-ready')
-              contains: spm-ready
+            - *local_spm_source_check
+            - arguments: ['{local_spm_bin}/cp2k-unfold-wfn-sparse-mpi', --help]
+              contains: 'usage:'
         deployments:
             - personal
         install_help: Apply installs the native CP2K 2026.2 OpenMPI build with matching data and SPM tools.
