@@ -1,28 +1,38 @@
 # Complete EMPA deployment matrix
 
-This is the selected setup/catalog scope, not an installation or scientific
-qualification receipt. The full localhost catalog targets **Linux aarch64 inside
-Docker**. Linux x86_64 additionally has native ORCA and helper recipes. Tigu
-is Linux x86_64, and Daint is Linux aarch64/GH200. Use native
-artifacts and machine-matched MPI. Never infer exclusion from a missing recipe.
+Setup selects Codes from the installed GUI applications and property plugins, the
+chosen computer and account, and the architecture of the **target**. Localhost
+uses the architecture of the Linux container. Choosing a remote computer uses
+its own modules or uenvs even when the notebook runs on a different architecture.
 
-| Runtime | Mac Docker localhost | Tigu | Daint |
-| --- | --- | --- | --- |
-| QE 7.5 and QE postprocessing executables | Installed/registered by the official QE app; preserve and reuse | Shared module first, personal recipe otherwise | Existing `quantumespresso/v7.5:v3` uenv |
-| CP2K and its data | Native selected recipe | CP2K2026.2 **CPU-only psmp**, five same-version libraries rebuilt with native GCC9/glibc2.31 | Existing `cp2k/2026.2:v1` uenv |
-| SPM: STM/STS, overlap, sparse overlap, CP2K unfolding | Exact selected modern SPM source | Shared module with matching MPI | Shared uenv from the maintained modern SPM recipe |
-| QE-PP Python worker | Separate Python3.12 worker and `python@localhost` Code | Separate worker/module and Python Code on selected Tigu Computer | Shared Python worker uenv and Python Code |
-| BandUPpy/irrep | Dedicated worker; native `nanotech_empa.qe_banduppy` | Dedicated module/worker, same native plugin | Shared worker uenv, same native plugin |
-| Bader, Critic2, Wannier90, SKEAF and conversions | Install missing support programs; reuse verified existing ones | Support module | Existing suitable uenv or maintained shared support image |
-| Phonopy, PPAFM | Native selected runtime | Support module | Suitable existing/shared uenv |
-| CubeHandler/rendering | Native full graphics closure | Dedicated module | Modern shared headless rendering uenv |
-| ORCA, plot, 2json | Authorized native download (ARM64 or x86-64) and matching MPI | Existing licensed site distribution exposed through module | **Excluded** |
-| ORCA tools/Dyson | Selected modern helpers | Dedicated module | No ORCA runtime provisioned |
-| Block2/modern DMRG | Standard prefix and required metadata | Native module | Shared standard prefix/native runtime; application qualification pending |
-| Julia/ITensor/Model | Exact engine/Project/Manifest/depot and supported GUI bindings | Same frozen engine and native modules | Shared libraries/runtime; private engine remains access-controlled |
-| Modern quantum-energy/simulator worker | Explicit source-locked native task and manifest check | Matching native module/task | Public native uenv build and manifest check |
-| PythTB | Native worker and `empa_tb.calculate` | Same native driver and app-to-Slurm integration | **Excluded** |
-| Gaussian | **Excluded** | Existing licensed site distribution | **Excluded** |
+| Runtime | Localhost Linux ARM64 | Localhost Linux x86-64 | Tigu | Daint |
+| --- | --- | --- | --- | --- |
+| Quantum ESPRESSO | Recognize Codes provided by the official QE app | Same external provider | Shared module or personal recipe for `pw`, `pp`, `projwfc`, `dos`, `pw2wannier90` | QE 7.5 uenv for the same five plus `hp` |
+| CP2K and its data | Native recipe | Deferred | CP2K 2026.2 CPU-only psmp | CP2K 2026.2 uenv |
+| SPM (STM, overlap, sparse overlap, CP2K unfolding) | Native recipe | Deferred | Module with matching MPI | Native SPM uenv |
+| QE-PP PythonJob and Critic2 | Native recipes or matching Codes | Existing compatible provider Codes can be recognized. Managed recipes deferred | Python worker and support modules | Worker and support uenvs |
+| BandUPpy, Wannier90, SKEAF, wan2skeaf | Native recipes for the first three. Check the installed wan2skeaf entry point | Deferred | Modules | Worker, QE, support and conversion uenvs |
+| Bader, PPAFM, Phonopy | Native recipes for Bader and PPAFM. Check the installed Phonopy entry point | Deferred | Modules | Support and Phonopy uenvs |
+| CubeHandler and ORCA rendering | Native graphics runtime | Deferred | Rendering module | Headless rendering uenv for Surfaces/Nanoribbons |
+| ORCA, orca_plot, orca_2json | Licensed download and matching OpenMPI | Licensed generic x86-64 download and matching OpenMPI | Existing licensed site distribution through a module | Excluded |
+| ORCA tools and Dyson | Check the installed helper entry points | Native helper recipe | Module | Excluded |
+| Block2 and quantum-energy worker | Native recipes | Deferred | Modules | Model and quantum uenvs |
+| Julia/ITensor (ground state and segment) | Frozen engine, Project, Manifest and depot | Deferred | Native modules and frozen engine | Shared Julia and account-authorized private engine |
+| PythTB | Native worker | Deferred | Native worker and Slurm integration | Excluded |
+| Gaussian | Excluded | Excluded | Licensed site distribution when its app is installed | Excluded |
+
+“Deferred” identifies a missing native Setup recipe. “Check the installed entry
+point” means that the catalog can verify and register a program supplied by
+another package. A clean-machine installation still needs that provider.
+Licences, matching AiiDA plugins and runtime checks apply to each route. A
+selection becomes scientifically qualified after a real application calculation.
+
+With ORCA, Surfaces, Nanoribbons, QE, EMPA QE postprocessing, the QE-PP and
+vibroscopy plugins, Model and PythTB installed, the catalog maps 26 local,
+31 Tigu and 25 Daint Code keys. Five of the 26 local keys have an x86-64 recipe.
+An authorized ORCA source or a verified installation enables the three vendor
+executables. The other two are the ORCA tools and Dyson helpers. The official
+QE app's local Codes are counted separately as an external provider.
 
 PythTB being a Python library does not limit execution to the notebook host.
 Installing its package on Tigu alone does not implement submission, result
