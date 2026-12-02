@@ -127,6 +127,14 @@ and engine-content guards. No `pip install -e` workaround is required.
 
 ## Licensed ORCA and MPI
 
+With the ORCA app installed, select **Localhost**, then **Inspect updates** and
+**Apply updates**. On either Linux architecture, Setup installs `orca-tools`
+and `orca-dyson` with their Python dependencies, verifies the runtime and
+registers both AiiDA Codes. These app helpers require no ORCA Forum account.
+Repeated application checks and reuses the managed installation. If an older
+Code already occupies a required label, Inspect shows the conflict and offers
+to retire that registration while preserving its calculation history.
+
 Setup downloads the licensed ORCA 6.1.1 shared archive through the user's
 authorized channel. Linux ARM64 and x86-64 use different archives, installation
 prefixes and compiler toolchains. The x86-64 plan selects the generic build so

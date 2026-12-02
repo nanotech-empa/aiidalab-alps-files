@@ -15,7 +15,7 @@ its own modules or uenvs even when the notebook runs on a different architecture
 | Bader, PPAFM, Phonopy | Native recipes for Bader and PPAFM. Check the installed Phonopy entry point | Deferred | Modules | Support and Phonopy uenvs |
 | CubeHandler and ORCA rendering | Native graphics runtime | Deferred | Rendering module | Headless rendering uenv for Surfaces/Nanoribbons |
 | ORCA, orca_plot, orca_2json | Licensed download and matching OpenMPI | Licensed generic x86-64 download and matching OpenMPI | Existing licensed site distribution through a module | Excluded |
-| ORCA tools and Dyson | Check the installed helper entry points | Native helper recipe | Module | Excluded |
+| ORCA tools and Dyson | Install or reuse verified native helpers | Install or reuse verified native helpers | Module | Excluded |
 | Block2 and quantum-energy worker | Native recipes | Deferred | Modules | Model and quantum uenvs |
 | Julia/ITensor (ground state and segment) | Frozen engine, Project, Manifest and depot | Deferred | Native modules and frozen engine | Shared Julia and account-authorized private engine |
 | PythTB | Native worker | Deferred | Native worker and Slurm integration | Excluded |

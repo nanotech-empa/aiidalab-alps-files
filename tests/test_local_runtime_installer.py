@@ -294,7 +294,7 @@ def test_all_versioned_artifacts_have_hashes_and_expected_owners():
     for path in root.glob("*.json"):
         data = json.loads(path.read_text())
         expected_arch = (
-            "x86_64" if path.name == "openmpi-4.1.8-linux-x86_64.json" else "aarch64"
+            "x86_64" if path.name.endswith("-linux-x86_64.json") else "aarch64"
         )
         assert data["schema"] == 1 and data["architecture"] == expected_arch
         assert data["artifacts"]

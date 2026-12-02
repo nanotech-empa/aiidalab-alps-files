@@ -28,7 +28,9 @@ variables:
     local_memory_kib: '1048576'
     local_orca_archive_name: orca_6_1_1_linux_arm64_shared_openmpi418.tar.xz
     local_orca_mpi_recipe: openmpi-4.1.8-linux-aarch64.json
-    local_orca_helper_bin: '{local_helper_bin}'
+    local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-81fe0788-aarch64
+    local_orca_helpers_recipe: orca-helpers-linux-aarch64.json
+    local_orca_helpers_sha256: 81fe0788db8840f403195599b160b006279b9a20da028f1c19e4ecaa7e67c80b
     local_orca_archive: ''
     local_orca_archive_sha256: 927c9f165ac6ec7547d543215a5d02c662c691c1659ba5bcd3d687817e8a6757
     tigu_stack_root: /store/{tigu_empa_username}/opt/empa-stack-20261116
@@ -676,7 +678,11 @@ codes:
         computer: mac-localhost
         label: orca-tools
         description: ORCA tools helper on mac-localhost
-        filepath_executable: '{local_orca_helper_bin}/orca-tools'
+        filepath_executable: '{local_orca_helpers_prefix}/bin/orca-tools'
+        runtime_receipt: &local_orca_helpers_receipt
+            path: '{local_orca_helpers_prefix}/empa-runtime.json'
+            recipe_sha256: '{local_orca_helpers_sha256}'
+            extras: {}
         default_calc_job_plugin: empa_orca.electronic_storage
         prepend_text: "export OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1"
         append_text: ''
@@ -684,13 +690,13 @@ codes:
         with_mpi: false
         deployments:
             - personal
-        install_help: Install the matching standalone ORCA helper from the selected app source; verify its native dependencies. Quantum-worker updates remain
-            deferred.
+        install_help: Select Localhost and apply the ORCA helper installation in Setup.
     local_orca_dyson:
         computer: mac-localhost
         label: orca-dyson
         description: ORCA dyson helper on mac-localhost
-        filepath_executable: '{local_orca_helper_bin}/orca-dyson'
+        filepath_executable: '{local_orca_helpers_prefix}/bin/orca-dyson'
+        runtime_receipt: *local_orca_helpers_receipt
         default_calc_job_plugin: empa_orca.dyson
         prepend_text: "export OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1"
         append_text: ''
@@ -698,8 +704,7 @@ codes:
         with_mpi: false
         deployments:
             - personal
-        install_help: Install the matching standalone ORCA helper from the selected app source; verify its native dependencies. Quantum-worker updates remain
-            deferred.
+        install_help: Select Localhost and apply the ORCA helper installation in Setup.
     local_skeaf:
         computer: mac-localhost
         label: skeaf-1.3.0-local
@@ -1865,6 +1870,22 @@ setup_tasks:
                   - --execute
               stream: true
               timeout: 7200
+    local_orca_helpers:
+        computer: mac-localhost
+        codes: [local_orca_tools, local_orca_dyson]
+        local_runtime_installer: true
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/install-local-runtime.py'
+                  - --recipe
+                  - '{config_files}/runtime-recipes/{local_orca_helpers_recipe}'
+                  - --prefix
+                  - '{local_orca_helpers_prefix}'
+                  - --execute
+              stream: true
+              timeout: 3600
     local_orca_runtime:
         computer: mac-localhost
         codes:
@@ -2333,21 +2354,6 @@ localhost_platforms:
             local_orca_mpi_recipe: openmpi-4.1.8-linux-x86_64.json
             local_orca_archive_name: orca_6_1_1_linux_x86-64_shared_openmpi418.tar.xz
             local_orca_archive_sha256: a0bc1d6d2c3c00620367bbc5dbf2b3a7018abc92d1ff65f06cec46f75350b9be
-            local_orca_helper_bin: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-x86_64/bin
-        setup_tasks:
-            local_x86_orca_helpers:
-                computer: mac-localhost
-                codes: [local_orca_tools, local_orca_dyson]
-                local_runtime_installer: true
-                commands:
-                    - type: local
-                      arguments:
-                          - '{local_python}'
-                          - '{config_files}/scripts/install-local-runtime.py'
-                          - --recipe
-                          - '{config_files}/runtime-recipes/tigu/helpers.json'
-                          - --prefix
-                          - /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-x86_64
-                          - --execute
-                      stream: true
-                      timeout: 3600
+            local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-d16d2713-x86_64
+            local_orca_helpers_recipe: orca-helpers-linux-x86_64.json
+            local_orca_helpers_sha256: d16d2713f1ef5bed6b9e9208f325d38efdd2c5ae376ba9cbc0d6fc55655296c6
