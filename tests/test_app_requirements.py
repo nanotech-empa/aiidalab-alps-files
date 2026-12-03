@@ -128,3 +128,15 @@ def test_linux_localhost_maps_every_app_code_to_a_native_installation():
             if key.startswith("local_") and key.endswith("_recipe"):
                 recipe = ROOT / "runtime-recipes" / name
                 assert json.loads(recipe.read_text())["architecture"] == arch
+
+
+def test_remote_preparation_has_separate_read_only_inspection():
+    tasks = catalog()["setup_tasks"]
+    for key in ("daint_directories", "daint_mps_wrapper"):
+        assert tasks[key]["computer_preparation"]
+        assert tasks[key]["installed_when"][:2] == ["/bin/sh", "-ec"]
+        assert "test " in tasks[key]["installed_when"][2]
+    for key in ("cp2k_data", "eiger_cp2k_data"):
+        tree = tasks[key]["installed_tree"]
+        assert tree["source"] == "{config_files}/cp2k"
+        assert tree["destination"] == "/users/{cscsuser}/src/cp2k"

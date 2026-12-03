@@ -1829,6 +1829,7 @@ setup_tasks:
             - type: ssh
               command: '{tigu_python} /store/{tigu_empa_username}/opt/empa-setup/install-banduppy-runtime.py --executable {tigu_banduppy_python}'
     eiger_cp2k_data:
+        installed_tree: {source: '{config_files}/cp2k', destination: '/users/{cscsuser}/src/cp2k'}
         computer: eiger.alps
         codes:
             - cp2keiger
