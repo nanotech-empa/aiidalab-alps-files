@@ -179,7 +179,7 @@ def test_venv_source_subdirectory_is_installed_offline_without_app_state(
     monkeypatch.setattr(
         installer,
         "artifact",
-        lambda spec, cache: source if spec.get("type") == "python-source" else wheel,
+        lambda spec, cache, previous_cache=None: source if spec.get("type") == "python-source" else wheel,
     )
     monkeypatch.setattr(
         installer,
@@ -370,7 +370,7 @@ def test_native_checks_never_write_into_source_checkout(tmp_path, monkeypatch):
         tmp_path / "log",
     )
     assert observed and observed[0].parent == prefix.parent
-    assert observed[0] != prefix and (observed[0] / "CRASH").exists()
+    assert observed[0] != prefix and not observed[0].exists()
     assert not (prefix / "CRASH").exists()
 
 
@@ -426,7 +426,7 @@ def test_retry_conda_cache_write_failure_preserves_evidence(
         == "INSTALLED_AND_CHECKED"
     )
     (previous,) = tmp_path.glob(".ppafm-failed-*")
-    assert (previous / "package-cache/partial").read_text() == "old extraction"
+    assert not (previous / "package-cache").exists()
     assert (
         json.loads((previous / ".ppafm-installation.json").read_text())["status"]
         == "FAILED"
@@ -445,3 +445,34 @@ def test_concurrent_runtime_install_is_reported(recipe, tmp_path, retry_installe
         with pytest.raises(ValueError, match="Another installer"):
             retry_installer["install"](path, prefix, True)
     assert not prefix.exists()
+
+
+def test_cleanup_keeps_installed_hardlinks_and_unrelated_files(recipe, tmp_path, monkeypatch):
+    import os
+
+    unrelated = tmp_path / ".empa-conda-cache" / "another-runtime" / "keep"
+    unrelated.parent.mkdir(parents=True)
+    unrelated.write_text("another installation")
+    prefix = tmp_path / "target"
+    staged = []
+    monkeypatch.setattr(installer.shutil, "which", lambda _: "/bin/mamba")
+
+    def materialize(args, env, log):
+        packages = Path(env["CONDA_PKGS_DIRS"])
+        staged.append(packages.parent)
+        packages.mkdir()
+        f = packages / "worker"
+        f.write_text("#!/bin/sh\nexit 0\n")
+        f.chmod(0o755)
+        (prefix / "bin").mkdir(parents=True)
+        os.link(f, prefix / "bin/worker")
+        (Path(env["TMPDIR"]) / "build-object").write_bytes(b"object")
+
+    monkeypatch.setattr(installer, "run", materialize)
+    path = recipe(kind="conda")
+    assert installer.install(path, prefix, True)["status"] == "INSTALLED_AND_CHECKED"
+    assert staged and not staged[0].exists()
+    assert unrelated.read_text() == "another installation"
+    assert (prefix / "bin/worker").stat().st_nlink == 1
+    subprocess.run([prefix / "bin/worker"], check=True)
+    assert installer.install(path, prefix, True)["status"] == "MATCHING_EXISTING_RUNTIME"

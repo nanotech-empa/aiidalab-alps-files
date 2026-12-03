@@ -58,15 +58,17 @@ def test_install_run_calcjob_inputs_and_reuse(tmp_path):
     prefix = tmp_path / expected_prefix.name
     args[0] = sys.executable
     args[args.index("--prefix") + 1] = str(prefix)
+    # The job-input fixture needs its own upstream archive after Setup clears staging.
+    import runpy
+    lock = json.loads(recipe.read_text())
+    src = next(a for a in lock["artifacts"] if a.get("type") == "source-files")
+    archive = runpy.run_path(str(ROOT / "scripts/install-local-runtime.py"))["artifact"](src, tmp_path / "test-inputs")
     subprocess.run(args, check=True)
     marker = prefix / "empa-runtime.json"
     installed = marker.read_bytes()
     assert json.loads(installed)["status"] == "INSTALLED_AND_CHECKED"
 
     # Stage the actual input scripts submitted by the app at the selected revision.
-    lock = json.loads(recipe.read_text())
-    src = next(a for a in lock["artifacts"] if a.get("type") == "source-files")
-    archive = tmp_path / ".empa-runtime-artifacts" / src["sha256"] / src["filename"]
     jobs = {}
     with tarfile.open(archive) as release:
         for command, script in (("orca-tools", "store_electronic.py"), ("orca-dyson", "compute_kondo.py")):

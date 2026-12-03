@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 import runpy
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -94,6 +95,7 @@ def install(recipe, prefix, execute=False):
 def prepare(recipe, prefix, execute):
     record = prefix.parent / f".{prefix.name}-installation.json"
     log = prefix.parent / f".{prefix.name}-installation.log"
+    previous_cache = None
     if interrupted_conda_extraction(record, log, prefix, native["checksum"](recipe)):
         if not execute:
             return {"status": "PLAN_ONLY", "prefix": str(prefix)}
@@ -115,8 +117,13 @@ def prepare(recipe, prefix, execute):
             if path.exists() or path.is_symlink():
                 name = "package-cache" if path == private_cache else path.name
                 path.rename(previous / name)
-        print(f"Previous incomplete extraction retained at {previous}", flush=True)
-    return native["install"](recipe, prefix, execute)
+        previous_cache = previous / "package-cache"
+        print(f"Previous attempt diagnostics retained at {previous}", flush=True)
+    result = native["install"](recipe, prefix, execute)
+    if previous_cache is not None and previous_cache.is_dir():
+        # This was the per-prefix cache of the failed, unlinked transaction.
+        shutil.rmtree(previous_cache)
+    return result
 
 
 if __name__ == "__main__":
