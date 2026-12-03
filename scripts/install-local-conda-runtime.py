@@ -64,6 +64,7 @@ def interrupted_conda_extraction(record, log, prefix, identity):
         message in detail
         for message in (
             b"libmamba write failed",
+            b"libmamba error when extracting package",
             b"no space left on device",
             b"disk quota exceeded",
         )

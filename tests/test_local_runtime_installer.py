@@ -387,9 +387,10 @@ def retry_installer(monkeypatch):
     return retry
 
 
+@pytest.mark.parametrize("message", ["critical libmamba Write failed", "error libmamba Error when extracting package"])
 @pytest.mark.parametrize("populated", [False, True])
 def test_retry_conda_cache_write_failure_preserves_evidence(
-    recipe, tmp_path, monkeypatch, populated, retry_installer
+    recipe, tmp_path, monkeypatch, populated, retry_installer, message
 ):
     prefix = tmp_path / "ppafm"
     path = recipe(kind="conda", executables=[])
@@ -403,7 +404,7 @@ def test_retry_conda_cache_write_failure_preserves_evidence(
             (prefix / "conda-meta/history").touch()
             cache.mkdir(parents=True)
             (cache / "partial").write_text("old extraction")
-            log.write_text("critical libmamba Write failed\n")
+            log.write_text(message + "\n")
             raise subprocess.CalledProcessError(1, args)
         assert not cache.exists() and not prefix.exists()
         prefix.mkdir()
