@@ -48,6 +48,9 @@ FAMILIES = {
     "orca": ("site-orca", "empa/orca/6.1.1-mpi4.1.1"),
     "gaussian": ("site-gaussian", "empa/gaussian/16"),
 }
+SUPPORT_COMPONENTS = ("bader", "ppafm", "wannier90", "skeaf", "critic2", "phonopy")
+for component in SUPPORT_COMPONENTS:
+    FAMILIES[component] = (component, "empa/" + component + "/20261203")
 LICENSED = {"orca", "gaussian"}
 # Reproducible immutable build IDs distinguish corrected package/probe closures
 # from retained failed prototypes without overwriting or relabelling them.
@@ -61,6 +64,7 @@ for _family in (
     "pythtb",
     "quantum",
     "conversion",
+    *SUPPORT_COMPONENTS,
 ):
     _build = hashlib.sha256((RECIPES / (_family + ".json")).read_bytes()).hexdigest()[
         :10
@@ -569,7 +573,7 @@ def main():
             "no ARM64 binaries or emulation."
         )
     families = (
-        list(FAMILIES) if "all" in args.families else list(dict.fromkeys(args.families))
+        [key for key in FAMILIES if key != "support"] if "all" in args.families else list(dict.fromkeys(args.families))
     )
     if "model" in families and "julia" not in families:
         families.insert(0, "julia")

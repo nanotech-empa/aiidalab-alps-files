@@ -113,6 +113,26 @@ def check_spm_codes(prefix, work, codes):
         print("Verified", key, flush=True)
 
 
+def check_incremental_support(directory, components):
+    receipts = {}
+    for batch in (("bader", "ppafm"), ("wannier90", "skeaf"), ("critic2",)):
+        for name in batch:
+            prefix = directory / ("support-" + name)
+            assert not prefix.exists()
+            recipe = ROOT / "runtime-recipes" / components / (name + ".json")
+            command = [sys.executable, ROOT / "scripts/install-local-runtime.py",
+                       "--recipe", recipe, "--prefix", prefix, "--execute"]
+            subprocess.run(command, check=True)
+            marker = prefix / "empa-runtime.json"
+            receipts[name] = (command, marker, marker.read_bytes())
+        for name, binary in {"critic2": "critic2", "skeaf": "skeaf", "wannier90": "wannier90.x",
+                             "phonopy": "phonopy"}.items():
+            assert bool(list(directory.glob("support-*/bin/" + binary))) == (name in receipts)
+    for command, marker, before in receipts.values():
+        subprocess.run(command, check=True)
+        assert marker.read_bytes() == before
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("family")
@@ -123,6 +143,9 @@ def main():
     values.update(
         config["localhost_platforms"].get(platform.machine(), {}).get("variables", {})
     )
+    if args.family == "support":
+        check_incremental_support(args.directory, values["local_components_dir"])
+        return
     recipe = ROOT / "runtime-recipes" / values[f"local_{args.family}_recipe"]
     lock = json.loads(recipe.read_text())
     assert lock["architecture"] == platform.machine()

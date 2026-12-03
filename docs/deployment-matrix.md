@@ -20,6 +20,18 @@ its own modules or uenvs even when the notebook runs on a different architecture
 | PythTB | Native worker from installed app source | Native worker and Slurm integration | Excluded |
 | Gaussian | Excluded | Licensed site distribution when its app is installed | Excluded |
 
+On a fresh localhost, the support installers use separate locked environments for
+Bader, PPAFM, Wannier90, SKEAF and Critic2. Tigu has one module per tool,
+including Phonopy. Adding another app provisions its missing components.
+Existing complete support installations can still supply their original Codes.
+
+Surfaces and Nanoribbons both request CP2K and the SPM workers shipped by
+cp2k-spm-tools. The renderer and CubeHandler use the same CubeHandler package.
+ORCA plotting and JSON export ship in the licensed ORCA archive. Both ORCA
+helpers belong to the ORCA app. ITensor's two commands use the same engine and
+Julia. QE programs on Tigu come from one QE distribution. Daint pulls the
+selected published uenv as a unit; the table below lists its bundled programs.
+
 With ORCA, Surfaces, Nanoribbons, QE, EMPA QE postprocessing, the QE-PP and
 vibroscopy plugins, Model and PythTB installed, Setup maps the same 26 Code
 keys on either local CPU, 31 on Tigu and 25 on Daint. Three local vendor Codes
