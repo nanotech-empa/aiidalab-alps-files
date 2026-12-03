@@ -773,6 +773,10 @@ codes:
         description: Shared native headless CubeHandler renderer for ORCA
         filepath_executable: '{local_render_prefix}/bin/cubehandler-render'
         default_calc_job_plugin: empa_orca.cube_render
+        runtime_checks:
+            - arguments: ['{local_render_prefix}/bin/cubehandler-render', shrink, --help]
+              contains: shrink
+              code_extras: {aiidalab_orca_role: cubehandler}
         install_help: Use the same reviewed headless renderer recipe as Surfaces.
     local_block2:
         computer: mac-localhost

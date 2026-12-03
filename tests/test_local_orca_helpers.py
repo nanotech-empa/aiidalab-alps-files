@@ -120,9 +120,15 @@ def test_install_run_calcjob_inputs_and_reuse(tmp_path):
 def test_orca_selection_includes_both_pdos_codes_and_both_cube_roles(arch):
     catalog = yaml.safe_load((ROOT / "runtime-catalog.yml").read_text())
     apps = yaml.safe_load((ROOT / "applications.yml").read_text())["applications"]
-    assert {"local_orca_2json", "local_orca_character", "local_cubehandler",
+    assert {"local_orca_2json", "local_orca_character",
             "local_orca_cube_render"} <= set(apps["orca"]["codes"])
     assert {name for name, app in apps.items() if "local_orca_character" in app["codes"]} == {"orca"}
+    assert "local_cubehandler" not in apps["orca"]["codes"]
+    render = catalog["codes"]["local_orca_cube_render"]
+    assert render["default_calc_job_plugin"] == "empa_orca.cube_render"
+    check, = render["runtime_checks"]
+    assert check["arguments"] == [render["filepath_executable"], "shrink", "--help"]
+    assert check["code_extras"] == {"aiidalab_orca_role": "cubehandler"}
     _, _, recipe = native_plan(arch)
     lock = json.loads(recipe.read_text())
     code = catalog["codes"]["local_orca_character"]

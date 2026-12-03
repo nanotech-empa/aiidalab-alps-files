@@ -15,7 +15,6 @@ applications:
         - local_orca_tools
         - local_orca_dyson
         - local_orca_cube_render
-        - local_cubehandler
         - local_orca_character
         - local_block2
         - tigu_module_block2
