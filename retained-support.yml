@@ -1,5 +1,12 @@
 # Original full support runtime definitions used to validate existing installations.
 retained_support:
+  orca_dyson:
+    computer: mac-localhost
+    receipt: '{previous_orca_helpers_prefix}/empa-runtime.json'
+    recipe_sha256: '{previous_orca_helpers_sha256}'
+    codes:
+      local_orca_dyson:
+        filepath_executable: '{previous_orca_helpers_prefix}/bin/orca-dyson'
   localhost:
     computer: mac-localhost
     receipt: '{local_support_prefix}/empa-runtime.json'

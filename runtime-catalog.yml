@@ -52,14 +52,16 @@ variables:
     local_memory_kib: '1048576'
     local_orca_archive_name: orca_6_1_1_linux_arm64_shared_openmpi418.tar.xz
     local_orca_mpi_recipe: openmpi-4.1.8-linux-aarch64.json
-    local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-81fe0788-aarch64
+    local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-14da7fc4-aarch64
     local_orca_helpers_recipe: orca-helpers-linux-aarch64.json
-    local_orca_helpers_sha256: 81fe0788db8840f403195599b160b006279b9a20da028f1c19e4ecaa7e67c80b
+    previous_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-81fe0788-aarch64
+    previous_orca_helpers_sha256: 81fe0788db8840f403195599b160b006279b9a20da028f1c19e4ecaa7e67c80b
+    local_orca_helpers_sha256: 14da7fc40e074da78cca39d038968b2ea0e45e057231d0bf3d88b32e2af2eb70
     local_orca_archive: ''
     local_orca_archive_sha256: 927c9f165ac6ec7547d543215a5d02c662c691c1659ba5bcd3d687817e8a6757
     tigu_stack_root: /store/{tigu_empa_username}/opt/empa-stack-20261116
     tigu_module_root: '{tigu_stack_root}/modulefiles'
-    tigu_stack_source_id: ae35ae012cfc65472cb47862a062f24cf0b278f01593b675bda67c439c7159fd
+    tigu_stack_source_id: 9ed4fb58da70dc8b446b51e16bef3cfa07260078d598a7f5eed68835e372014b
     local_quantum_prefix: /home/jovyan/opt/native-runtimes/quantum-energy-4d92f718-aarch64
     daint_model_root: /users/{cscsuser}/opt/empa-native-20261116
     daint_model_prefix: '{daint_model_root}/model-4f7f2f963b'
@@ -695,6 +697,21 @@ codes:
         deployments:
             - personal
         install_help: Select Localhost and apply the ORCA helper installation in Setup.
+    local_orca_character:
+        computer: mac-localhost
+        label: orca-character
+        description: Löwdin orbital-character and PDOS worker for ORCA
+        filepath_executable: '{local_orca_helpers_prefix}/bin/orca-character'
+        default_calc_job_plugin: empa_orca.orbital_character
+        prepend_text: ''
+        append_text: ''
+        use_double_quotes: false
+        with_mpi: false
+        deployments: [personal]
+        runtime_receipt:
+            path: '{local_orca_helpers_prefix}/empa-runtime.json'
+            recipe_sha256: '{local_orca_helpers_sha256}'
+            extras: {aiidalab_orca_role: orbital_character}
     local_orca_dyson:
         computer: mac-localhost
         label: orca-dyson
@@ -1946,7 +1963,7 @@ setup_tasks:
               timeout: 7200
     local_orca_helpers:
         computer: mac-localhost
-        codes: [local_orca_tools, local_orca_dyson]
+        codes: [local_orca_tools, local_orca_dyson, local_orca_character]
         local_runtime_installer: true
         commands:
             - type: local
@@ -2598,6 +2615,7 @@ localhost_platforms:
             - local_orca
             - local_orca_2json
             - local_orca_cube_render
+            - local_orca_character
             - local_orca_dyson
             - local_orca_plot
             - local_orca_tools
@@ -2653,6 +2671,8 @@ localhost_platforms:
             local_orca_mpi_recipe: openmpi-4.1.8-linux-x86_64.json
             local_orca_archive_name: orca_6_1_1_linux_x86-64_shared_openmpi418.tar.xz
             local_orca_archive_sha256: a0bc1d6d2c3c00620367bbc5dbf2b3a7018abc92d1ff65f06cec46f75350b9be
-            local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-d16d2713-x86_64
+            local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-868c0ef2-x86_64
             local_orca_helpers_recipe: orca-helpers-linux-x86_64.json
-            local_orca_helpers_sha256: d16d2713f1ef5bed6b9e9208f325d38efdd2c5ae376ba9cbc0d6fc55655296c6
+            previous_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-d16d2713-x86_64
+            previous_orca_helpers_sha256: d16d2713f1ef5bed6b9e9208f325d38efdd2c5ae376ba9cbc0d6fc55655296c6
+            local_orca_helpers_sha256: 868c0ef2b0fcab91b0956a749c606ef144bef39918893cfe502de42a20c6a603

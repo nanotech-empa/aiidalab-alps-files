@@ -201,6 +201,20 @@
       "version": "3.1.2",
       "url": "https://files.pythonhosted.org/packages/88/39/799be3f2f0f38cc727ee3b4f1445fe6d5e4133064ec2e4115069418a5bb6/cloudpickle-3.1.2-py3-none-any.whl",
       "sha256": "9acb47f6afd73f60dc1df93bb801b472f05ff42fa6c84167d25cb206be1fbf4a"
+    },
+    {
+      "name": "periodictable",
+      "version": "2.1.0",
+      "url": "https://files.pythonhosted.org/packages/44/0d/f494a2ec62ab56ffd44da4f236db374421fe0cd1e39d9ebc9785751eb432/periodictable-2.1.0-py3-none-any.whl",
+      "sha256": "e9155d2bf5ac10050abeff2f99096d4f04312c0c8a6bb432e28744367c5064b3"
+    },
+    {
+      "name": "orca-compact-parser",
+      "type": "source-files",
+      "version": "36abfa69",
+      "url": "https://codeload.github.com/ezpzbz/aiida-orca/tar.gz/36abfa6917819c3e9ff454cfa89d9fd013634d12",
+      "filename": "aiida-orca-36abfa69.tar.gz",
+      "sha256": "7d730ebdea280c769ecc9babaaa92098dbae6a69ca3adedfb951499c0f296fa7"
     }
   ],
   "source_files": [
@@ -257,16 +271,66 @@
       "member": "aiidalab-orca-4d92f718aa3d51e055dbe593ab6444fe7322ecbc/backend/src/aiida_empa_orca/scripts/plot_cubes.py",
       "destination": "lib/python3.12/site-packages/aiida_empa_orca/scripts/plot_cubes.py",
       "sha256": "edf591aa4cd0ed12c04aeb0a20e2a419c0b5c0a5d47f82e901fda1015d969519"
+    },
+    {
+      "artifact": "orca-compact-parser",
+      "member": "aiida-orca-36abfa6917819c3e9ff454cfa89d9fd013634d12/LICENSE",
+      "destination": "share/licenses/aiida-orca/LICENSE",
+      "sha256": "e4069b5e2f0efd5c62f5f9afe22aa4813fa092febbce55338fff439dd38a26c5"
+    },
+    {
+      "artifact": "orca-compact-parser",
+      "member": "aiida-orca-36abfa6917819c3e9ff454cfa89d9fd013634d12/aiida_orca/parsers/cclib/LICENSE",
+      "destination": "lib/python3.12/site-packages/aiida_orca/parsers/cclib/LICENSE",
+      "sha256": "67a01c302caf4103a1a7e4baedd03bd4d50b7b1448f967f8f978a4a79a4ba08a"
+    },
+    {
+      "artifact": "orca-compact-parser",
+      "member": "aiida-orca-36abfa6917819c3e9ff454cfa89d9fd013634d12/aiida_orca/parsers/cclib/__init__.py",
+      "destination": "lib/python3.12/site-packages/aiida_orca/parsers/cclib/__init__.py",
+      "sha256": "0313bad1513b5f76a2a227f2e9ed0278d93fca3d0391f40e974976d7691ac94d"
+    },
+    {
+      "artifact": "orca-compact-parser",
+      "member": "aiida-orca-36abfa6917819c3e9ff454cfa89d9fd013634d12/aiida_orca/parsers/cclib/ccio.py",
+      "destination": "lib/python3.12/site-packages/aiida_orca/parsers/cclib/ccio.py",
+      "sha256": "86928821e5eadf94fd40b62b3248056c2c2291a290530daef762aa81dd444c17"
+    },
+    {
+      "artifact": "orca-compact-parser",
+      "member": "aiida-orca-36abfa6917819c3e9ff454cfa89d9fd013634d12/aiida_orca/parsers/cclib/data.py",
+      "destination": "lib/python3.12/site-packages/aiida_orca/parsers/cclib/data.py",
+      "sha256": "22815a9ab13a45ed0abc833e4ba5db7c3eb4e40f90d851216e8e1f85e40b6ff2"
+    },
+    {
+      "artifact": "orca-compact-parser",
+      "member": "aiida-orca-36abfa6917819c3e9ff454cfa89d9fd013634d12/aiida_orca/parsers/cclib/logfileparser.py",
+      "destination": "lib/python3.12/site-packages/aiida_orca/parsers/cclib/logfileparser.py",
+      "sha256": "5c463968bb1611f50d41c6b1b2f30d7467196e55c646689a5625a23b5619adbf"
+    },
+    {
+      "artifact": "orca-compact-parser",
+      "member": "aiida-orca-36abfa6917819c3e9ff454cfa89d9fd013634d12/aiida_orca/parsers/cclib/orcaparser.py",
+      "destination": "lib/python3.12/site-packages/aiida_orca/parsers/cclib/orcaparser.py",
+      "sha256": "a1999c234a08ba922b2841aee7204599802fd6c2f861a19cd1d8c8f9d7b682dc"
+    },
+    {
+      "artifact": "orca-compact-parser",
+      "member": "aiida-orca-36abfa6917819c3e9ff454cfa89d9fd013634d12/aiida_orca/parsers/cclib/utils.py",
+      "destination": "lib/python3.12/site-packages/aiida_orca/parsers/cclib/utils.py",
+      "sha256": "eaff725450bbc6bc9ee783a3794b3dcde41f028467ef647bafc97ac2c36bab93"
     }
   ],
   "launchers": {
     "bin/orca-tools": "#!/bin/sh\nroot=@PREFIX@\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexec \"$root/bin/python\" -I -c 'from aiida_empa_orca.tools import main; main()' \"$@\"\n",
-    "bin/orca-dyson": "#!/bin/sh\nroot=@PREFIX@\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexec \"$root/bin/python\" -I -c 'from aiida_empa_orca.dyson_tools import main; main()' \"$@\"\n"
+    "bin/orca-dyson": "#!/bin/sh\nroot=@PREFIX@\nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1\nexec \"$root/bin/python\" -I -c 'from aiida_empa_orca.dyson_tools import main; main()' \"$@\"\n",
+    "bin/orca-character": "#!/bin/sh\nif [ \"$#\" -ne 1 ] || [ \"$1\" != orbital_character.py ] || [ ! -f orbital_character.py ]; then\n    echo \"Usage: orca-character orbital_character.py\" >&2\n    exit 2\nfi\nexport OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1\nexec @PREFIX@/bin/python -I orbital_character.py\n"
   },
   "source_commit": "4d92f718aa3d51e055dbe593ab6444fe7322ecbc",
   "executables": [
     "bin/orca-tools",
-    "bin/orca-dyson"
+    "bin/orca-dyson",
+    "bin/orca-character"
   ],
   "checks": [
     [
@@ -285,6 +349,15 @@
       "-I",
       "-c",
       "from aiida_empa_orca.scripts.compute_dyson import load_export; from aiida_empa_orca.scripts.plot_cubes import inspect_cube; from aiida_empa_orca.kondo_data import exchange; from aiida_empa_orca.maps_data import draw_maps"
+    ],
+    [
+      "@PREFIX/bin/python",
+      "-I",
+      "-c",
+      "from aiida_orca.parsers.cclib.ccio import ccread; from aiida_orca.parsers.cclib.utils import PeriodicTable; assert PeriodicTable().element[1] == \"H\""
     ]
-  ]
+  ],
+  "code_extras": {
+    "aiidalab_orca_role": "orbital_character"
+  }
 }

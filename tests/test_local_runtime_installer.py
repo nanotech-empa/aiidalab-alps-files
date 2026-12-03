@@ -327,6 +327,7 @@ def test_all_versioned_artifacts_have_hashes_and_expected_owners():
                     "https://codeload.github.com/nanotech-empa/",
                     "https://codeload.github.com/aoterodelaroza/critic2/",
                     "https://codeload.github.com/aiidaplugins/aiida-skeaf/",
+                    "https://codeload.github.com/ezpzbz/aiida-orca/",
                     "https://download.open-mpi.org/release/open-mpi/v4.1/",
                 )
             )

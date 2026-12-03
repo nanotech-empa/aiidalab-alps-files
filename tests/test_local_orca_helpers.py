@@ -1,4 +1,4 @@
-"""Install a clean native ORCA helper worker when CI requests the platform test."""
+"""Install and exercise the native ORCA workers when CI requests the platform test."""
 
 import hashlib
 import json
@@ -14,7 +14,8 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-HELPERS = {"local_orca_tools": "orca-tools", "local_orca_dyson": "orca-dyson"}
+HELPERS = {"local_orca_tools": "orca-tools", "local_orca_dyson": "orca-dyson",
+           "local_orca_character": "orca-character"}
 
 
 def native_plan(arch):
@@ -102,6 +103,30 @@ def test_install_run_calcjob_inputs_and_reuse(tmp_path):
     result = json.loads((dyson / "channels.json").read_text())
     assert math.isclose(result["channels"][0]["exchange_over_v2_inv_ev"], 2 / 2 + 2 / 3)
 
+    character = prefix / "bin/orca-character"
+    assert json.loads(installed)["code_extras"] == {"aiidalab_orca_role": "orbital_character"}
+    assert subprocess.run([character, "other.py"], cwd=tmp_path).returncode != 0
+    (tmp_path / "orbital_character.py").write_text(
+        "import numpy as np\nprint(np.linalg.eigvalsh([[1., 0.], [0., 1.]]).sum())\n"
+    )
+    assert subprocess.check_output([character, "orbital_character.py"], cwd=tmp_path, text=True).strip() == "2.0"
+
     repeated = subprocess.run(args, check=True, capture_output=True, text=True)
     assert '"status": "MATCHING_EXISTING_RUNTIME"' in repeated.stdout
     assert marker.read_bytes() == installed
+
+
+@pytest.mark.parametrize("arch", ["aarch64", "x86_64"])
+def test_orca_selection_includes_both_pdos_codes_and_both_cube_roles(arch):
+    catalog = yaml.safe_load((ROOT / "runtime-catalog.yml").read_text())
+    apps = yaml.safe_load((ROOT / "applications.yml").read_text())["applications"]
+    assert {"local_orca_2json", "local_orca_character", "local_cubehandler",
+            "local_orca_cube_render"} <= set(apps["orca"]["codes"])
+    assert {name for name, app in apps.items() if "local_orca_character" in app["codes"]} == {"orca"}
+    _, _, recipe = native_plan(arch)
+    lock = json.loads(recipe.read_text())
+    code = catalog["codes"]["local_orca_character"]
+    assert code["default_calc_job_plugin"] == "empa_orca.orbital_character"
+    assert code["runtime_receipt"]["extras"] == lock["code_extras"] == {"aiidalab_orca_role": "orbital_character"}
+    for key in ("local_orca_tools", "local_orca_dyson"):
+        assert "aiidalab_orca_role" not in catalog["codes"][key]["runtime_receipt"]["extras"]

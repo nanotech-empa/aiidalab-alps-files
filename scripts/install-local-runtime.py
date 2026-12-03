@@ -601,7 +601,7 @@ def install(recipe_path, prefix, execute=False):
         if recipe.get("code_extras"):
             result["code_extras"] = recipe["code_extras"]
             for value in result["code_extras"].values():
-                if value.pop("hash_launcher", None):
+                if isinstance(value, dict) and value.pop("hash_launcher", None):
                     value["launcher_sha256"] = checksum(
                         prefix / recipe["executables"][0]
                     )
