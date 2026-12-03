@@ -1,0 +1,34 @@
+#!/bin/bash
+set -euo pipefail
+view=/user-environment/env/default
+prefix=/user-environment/native/wannier90
+commit=3738c0cc953e177a495ea5001ff0f098097712fc
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+export PATH="$view/bin:$PATH"
+export LD_LIBRARY_PATH="$view/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export MPICH_GPU_SUPPORT_ENABLED=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+
+cd "$work"
+curl --fail --location --retry 3 --output source.tar.gz \
+    "https://codeload.github.com/wannier-developers/wannier90/tar.gz/$commit"
+echo '5bd1a95755fe4b6e92628af36358926913b80390f51ea757556eef960c8d4bc0  source.tar.gz' | sha256sum --check
+mkdir -p "$prefix/share/source" "$prefix/bin"
+tar -xzf source.tar.gz --strip-components=1 -C "$prefix/share/source" \
+    "wannier90-$commit/src" "wannier90-$commit/Makefile" \
+    "wannier90-$commit/Makefile.header" "wannier90-$commit/LICENSE"
+cd "$prefix/share/source"
+cat > make.inc <<'MAKE'
+F90 = gfortran
+MPIF90 = mpif90
+COMMS = mpi08
+FCOPTS = -O2
+LIBS = -L/user-environment/env/default/lib -Wl,-rpath,/user-environment/env/default/lib -lopenblas
+MAKE
+cp -r . "$work/build"
+make -C "$work/build" -j4 wannier
+install -m 755 "$work/build/wannier90.x" "$prefix/bin/wannier90.x"
+ldd "$prefix/bin/wannier90.x" > "$work/linkage"
+grep -E 'libmpi[^ ]* => /user-environment/.*(cray-mpich|env/default)' "$work/linkage"
+if grep -F 'not found' "$work/linkage"; then exit 1; fi
+"$prefix/bin/wannier90.x" -v | grep -Fx 'Wannier90: 4.0.4'

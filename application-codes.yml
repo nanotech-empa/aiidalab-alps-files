@@ -2,7 +2,7 @@
 # Recognition only: these declarations never create installation/registration tasks.
 external_code_providers:
     qe_localhost:
-        applications: [qe, qe_postprocess, qe_pp, qe_vibroscopy]
+        applications: [qe, qe_postprocess, qe_pp, qe_vibroscopy, qe_wannier90]
         computer: mac-localhost
         title: Quantum ESPRESSO · QE app
         guidance: If you want QE codes on localhost, install the Quantum ESPRESSO app and complete its code setup. EMPA setup does not install a second copy of QE.

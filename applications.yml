@@ -149,6 +149,28 @@ applications:
         - daint_skeaf
         - daint_wan2skeaf
         - tigu_module_wan2skeaf
+    qe_wannier90:
+        title: QE Wannier functions
+        kind: plugin
+        distributions: [aiidalab-qe-wannier90]
+        app_ids: []
+        requires_applications: [qe]
+        codes:
+            - pw
+            - projwfc
+            - pw2wannier90
+            - wannier90
+            - daint_skeaf
+            - daint_wan2skeaf
+            - local_wannier90
+            - local_skeaf
+            - local_wan2skeaf
+            - tigu_module_qe_pw
+            - tigu_module_qe_projwfc
+            - tigu_module_qe_pw2wannier90
+            - tigu_module_wannier90
+            - tigu_module_skeaf
+            - tigu_module_wan2skeaf
     qe_pp:
         title: QE postprocessing property
         kind: plugin

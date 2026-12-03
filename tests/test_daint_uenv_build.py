@@ -94,3 +94,29 @@ def test_transport_failure_keeps_actual_control_uncertainty(tmp_path, monkeypatc
     assert result["status"] == "SUBMISSION_OBSERVATION_FAILED"
     assert result["control_performed"].startswith("unknown")
     assert result["remote_recipe"] == "/remote/staged"
+
+
+def test_daint_launcher_installs_once_and_preserves_account_files(tmp_path):
+    scripts = Path(__file__).parents[1] / "scripts"
+    fake_ssh = tmp_path / "ssh"
+    fake_ssh.write_text('#!/bin/bash\nexec bash -c "${!#}"\n')
+    fake_ssh.chmod(0o755)
+    env = {
+        **os.environ,
+        "HOME": str(tmp_path),
+        "PATH": f"{tmp_path}:{os.environ['PATH']}",
+    }
+    args = ["bash", str(scripts / "ensure-daint-launcher.sh"), "test-host"]
+    subprocess.run(args, env=env, check=True)
+    dest = tmp_path / "bin/mps-wrapper.sh"
+    assert (
+        os.access(dest, os.X_OK)
+        and dest.read_bytes() == (scripts.parent / dest.name).read_bytes()
+    )
+    dest.write_text('#!/bin/bash\nexec custom-launcher "$@"\n')
+    original = dest.read_bytes()
+    subprocess.run(args, env=env, check=True)
+    assert dest.read_bytes() == original
+    dest.chmod(0o644)
+    assert subprocess.run(args, env=env).returncode != 0
+    assert dest.read_bytes() == original
