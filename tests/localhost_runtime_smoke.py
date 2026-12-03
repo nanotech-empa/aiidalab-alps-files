@@ -120,7 +120,9 @@ def check_incremental_support(directory, components):
             prefix = directory / ("support-" + name)
             assert not prefix.exists()
             recipe = ROOT / "runtime-recipes" / components / (name + ".json")
-            command = [sys.executable, ROOT / "scripts/install-local-runtime.py",
+            task = yaml.safe_load((ROOT / "runtime-catalog.yml").read_text())["setup_tasks"][f"local_{name}_runtime"]
+            script = task["commands"][0]["arguments"][1].replace("{config_files}", str(ROOT))
+            command = [sys.executable, script,
                        "--recipe", recipe, "--prefix", prefix, "--execute"]
             subprocess.run(command, check=True)
             marker = prefix / "empa-runtime.json"

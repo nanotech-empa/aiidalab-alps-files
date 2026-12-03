@@ -2056,7 +2056,7 @@ setup_tasks:
             - type: local
               arguments:
                   - '{local_python}'
-                  - '{config_files}/scripts/install-local-runtime.py'
+                  - '{config_files}/scripts/install-local-conda-runtime.py'
                   - --recipe
                   - '{config_files}/runtime-recipes/{local_components_dir}/ppafm.json'
                   - --prefix

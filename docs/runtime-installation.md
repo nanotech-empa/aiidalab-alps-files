@@ -102,8 +102,12 @@ Some x86-64 localhost plans reuse binary locks in `runtime-recipes/tigu/`. The l
 New prefixes get a completed receipt only after checks pass. A reused matching
 prefix is fingerprinted and checked; an unknown/modified/incomplete prefix is
 refused. Output streams to the app, with logs/receipts retained next to the prefix.
-A failure can leave owned installation files: review them and choose a new prefix
-when needed. No rollback/deletion of someone else's files is claimed.
+If localhost PPAFM runs out of space while extracting its offline Conda
+transaction, free space on the runtime volume and retry from Setup. For a
+matching failed receipt with no linked packages, the installer moves the
+partial cache, log and attempt record to a sibling `.<prefix>-failed-*`
+directory and reuses its checksum-verified downloads. Other incomplete
+installations require review before choosing a new prefix. No rollback/deletion of someone else's files is claimed.
 
 For an earlier failed BandUPpy import, retain its prefix/log and select a fresh
 absent worker prefix in the GUI before Inspect/Apply. The parent artifact cache
