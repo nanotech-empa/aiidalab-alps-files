@@ -8,6 +8,8 @@ variables:
     local_render_recipe: "cube-render-linux-aarch64.json"
     local_julia_recipe: "julia-1.12.6-linux-aarch64.json"
     local_support_recipe: "local-support-linux-aarch64.json"
+    local_components_dir: support-aarch64
+    local_critic2_sha256: 1024a1b5a96cb6b93ffeaa3d32483ea03250e5f86bdb24123dacfe99c4d31922
     local_support_sha256: "da7449eb9f781ca27d58446e9d2295d38b950aa738c858d09d5e41a39469593b"
     local_phonopy_recipe: "phonopy-3.5.1-linux-aarch64.json"
     local_phonopy_sha256: "c147207317a47fd2ce3d48447d4482b50a5365df4feba1bffc8d1a701390e0b7"
@@ -50,14 +52,16 @@ variables:
     local_memory_kib: '1048576'
     local_orca_archive_name: orca_6_1_1_linux_arm64_shared_openmpi418.tar.xz
     local_orca_mpi_recipe: openmpi-4.1.8-linux-aarch64.json
-    local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-81fe0788-aarch64
+    local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-14da7fc4-aarch64
     local_orca_helpers_recipe: orca-helpers-linux-aarch64.json
-    local_orca_helpers_sha256: 81fe0788db8840f403195599b160b006279b9a20da028f1c19e4ecaa7e67c80b
+    previous_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-81fe0788-aarch64
+    previous_orca_helpers_sha256: 81fe0788db8840f403195599b160b006279b9a20da028f1c19e4ecaa7e67c80b
+    local_orca_helpers_sha256: 14da7fc40e074da78cca39d038968b2ea0e45e057231d0bf3d88b32e2af2eb70
     local_orca_archive: ''
     local_orca_archive_sha256: 927c9f165ac6ec7547d543215a5d02c662c691c1659ba5bcd3d687817e8a6757
     tigu_stack_root: /store/{tigu_empa_username}/opt/empa-stack-20261116
     tigu_module_root: '{tigu_stack_root}/modulefiles'
-    tigu_stack_source_id: 1415300aaf699769cbffb1c08962b90c6169778df91bf97d79033246915f7d06
+    tigu_stack_source_id: 2be6aba43fe68ff72091470d0fe77f1fec7288177d5c64af884b3c31cc99e37e
     local_quantum_prefix: /home/jovyan/opt/native-runtimes/quantum-energy-4d92f718-aarch64
     daint_model_root: /users/{cscsuser}/opt/empa-native-20261116
     daint_model_prefix: '{daint_model_root}/model-4f7f2f963b'
@@ -563,9 +567,9 @@ codes:
         computer: mac-localhost
         label: bader-1.0.5-local
         description: bader-1.0.5-local in a managed native prefix
-        filepath_executable: '{local_support_prefix}/bin/bader'
+        filepath_executable: '{local_support_prefix}-bader/bin/bader'
         default_calc_job_plugin: nanotech_empa.bader
-        prepend_text: "export PATH=\"{local_support_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
+        prepend_text: "export PATH=\"{local_support_prefix}-bader/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}-bader/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
             \nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1"
         append_text: ''
         use_double_quotes: false
@@ -609,9 +613,9 @@ codes:
         computer: mac-localhost
         label: critic2-1.6-local
         description: Official Critic2 source tag 1.6 (native banner 1.4.339)
-        filepath_executable: '{local_support_prefix}/bin/critic2'
+        filepath_executable: '{local_support_prefix}-critic2/bin/critic2'
         default_calc_job_plugin: critic2
-        prepend_text: "export PATH=\"{local_support_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
+        prepend_text: "export PATH=\"{local_support_prefix}-critic2/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}-critic2/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
             \nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1"
         append_text: ''
         use_double_quotes: false
@@ -621,22 +625,22 @@ codes:
         install_help: Selected support task installs official native programs and data. Verify the fresh CLI/parser behavior before scientific use.
         runtime_checks:
             - arguments:
-                  - '{local_support_prefix}/bin/critic2'
+                  - '{local_support_prefix}-critic2/bin/critic2'
                   - --version
               contains: critic2 (development), version 1.4.339
         architectures:
             - aarch64
         runtime_receipt:
-            path: '{local_support_prefix}/empa-runtime.json'
-            recipe_sha256: '{local_support_sha256}'
+            path: '{local_support_prefix}-critic2/empa-runtime.json'
+            recipe_sha256: '{local_critic2_sha256}'
             extras: {}
     local_wannier90:
         computer: mac-localhost
         label: wannier90-4.0.3-local
         description: wannier90-4.0.3-local in a managed native prefix
-        filepath_executable: '{local_support_prefix}/bin/wannier90.x'
+        filepath_executable: '{local_support_prefix}-wannier90/bin/wannier90.x'
         default_calc_job_plugin: wannier90.wannier90
-        prepend_text: "export PATH=\"{local_support_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
+        prepend_text: "export PATH=\"{local_support_prefix}-wannier90/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}-wannier90/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
             \nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1"
         append_text: ''
         use_double_quotes: false
@@ -693,6 +697,21 @@ codes:
         deployments:
             - personal
         install_help: Select Localhost and apply the ORCA helper installation in Setup.
+    local_orca_character:
+        computer: mac-localhost
+        label: orca-character
+        description: Löwdin orbital-character and PDOS worker for ORCA
+        filepath_executable: '{local_orca_helpers_prefix}/bin/orca-character'
+        default_calc_job_plugin: empa_orca.orbital_character
+        prepend_text: ''
+        append_text: ''
+        use_double_quotes: false
+        with_mpi: false
+        deployments: [personal]
+        runtime_receipt:
+            path: '{local_orca_helpers_prefix}/empa-runtime.json'
+            recipe_sha256: '{local_orca_helpers_sha256}'
+            extras: {aiidalab_orca_role: orbital_character}
     local_orca_dyson:
         computer: mac-localhost
         label: orca-dyson
@@ -711,9 +730,9 @@ codes:
         computer: mac-localhost
         label: skeaf-1.3.0-local
         description: skeaf-1.3.0-local in a managed native prefix
-        filepath_executable: '{local_support_prefix}/bin/skeaf'
+        filepath_executable: '{local_support_prefix}-skeaf/bin/skeaf'
         default_calc_job_plugin: skeaf.skeaf
-        prepend_text: "export PATH=\"{local_support_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
+        prepend_text: "export PATH=\"{local_support_prefix}-skeaf/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}-skeaf/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
             \nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1"
         append_text: ''
         use_double_quotes: false
@@ -754,6 +773,10 @@ codes:
         description: Shared native headless CubeHandler renderer for ORCA
         filepath_executable: '{local_render_prefix}/bin/cubehandler-render'
         default_calc_job_plugin: empa_orca.cube_render
+        runtime_checks:
+            - arguments: ['{local_render_prefix}/bin/cubehandler-render', shrink, --help]
+              contains: shrink
+              code_extras: {aiidalab_orca_role: cubehandler}
         install_help: Use the same reviewed headless renderer recipe as Surfaces.
     local_block2:
         computer: mac-localhost
@@ -844,9 +867,9 @@ codes:
         computer: mac-localhost
         label: ppafm-0.4.1-local
         description: Official PPAFM0.4.1 native CPU runtime
-        filepath_executable: '{local_support_prefix}/bin/run_ppafm.sh'
+        filepath_executable: '{local_support_prefix}-ppafm/bin/run_ppafm.sh'
         default_calc_job_plugin: nanotech_empa.afm
-        prepend_text: "export PATH=\"{local_support_prefix}/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
+        prepend_text: "export PATH=\"{local_support_prefix}-ppafm/bin:$PATH\"\nexport LD_LIBRARY_PATH=\"{local_support_prefix}-ppafm/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}\"\
             \nexport OMP_NUM_THREADS=1\nexport OPENBLAS_NUM_THREADS=1"
         append_text: ''
         use_double_quotes: false
@@ -875,7 +898,9 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: &old_support_checker {path: '{tigu_stack_root}/sources/1415300aaf699769cbffb1c08962b90c6169778df91bf97d79033246915f7d06/scripts/deploy-tigu-modules.py', sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6}
+            previous_checkers: &scoped_support_checkers [{path: '{tigu_stack_root}/sources/9ed4fb58da70dc8b446b51e16bef3cfa07260078d598a7f5eed68835e372014b/scripts/deploy-tigu-modules.py', sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06}]
     tigu_module_stm:
         default_calc_job_plugin: nanotech_empa.stm
         with_mpi: true
@@ -895,7 +920,9 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_overlap:
         default_calc_job_plugin: nanotech_empa.overlap
         with_mpi: true
@@ -915,7 +942,9 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_sparse_overlap:
         default_calc_job_plugin: nanotech_empa.sparse_overlap
         with_mpi: false
@@ -935,7 +964,9 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_cp2k_unfolding:
         default_calc_job_plugin: nanotech_empa.cp2k_unfolding
         with_mpi: true
@@ -955,7 +986,9 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_qe_pw:
         default_calc_job_plugin: quantumespresso.pw
         with_mpi: true
@@ -975,7 +1008,9 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_qe_pp:
         default_calc_job_plugin: quantumespresso.pp
         with_mpi: true
@@ -995,7 +1030,9 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_qe_projwfc:
         default_calc_job_plugin: quantumespresso.projwfc
         with_mpi: true
@@ -1015,7 +1052,9 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_qe_dos:
         default_calc_job_plugin: quantumespresso.dos
         with_mpi: true
@@ -1035,7 +1074,9 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_qe_pw2wannier90:
         default_calc_job_plugin: quantumespresso.pw2wannier90
         with_mpi: true
@@ -1055,7 +1096,9 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_banduppy:
         default_calc_job_plugin: nanotech_empa.qe_banduppy
         with_mpi: false
@@ -1075,7 +1118,9 @@ codes:
             module: empa/banduppy/1.0.0
             recipe_sha256: d7fbdbed8c06a59fbcf5fa92313aa00aa43bd7946c8b095a533ceff02d7008a4
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_block2:
         default_calc_job_plugin: empa_orca.dmrg
         with_mpi: false
@@ -1095,7 +1140,9 @@ codes:
             module: empa/block2/0.5.4-47d160a62a
             recipe_sha256: 47d160a62ae6a9e52a8728c6fececfa6e01633d95e82c97f60a256fd58fd6c90
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
             extras:
                 block2:
                     version: 0.5.4
@@ -1119,7 +1166,9 @@ codes:
             module: empa/cubehandler/245db38-f65efc7eb9
             recipe_sha256: f65efc7eb9c800fb46b694928865ff738f8f41d6b3047170ac6fe0b8bb4e9490
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_orca_cube_render:
         default_calc_job_plugin: empa_orca.cube_render
         with_mpi: false
@@ -1139,7 +1188,9 @@ codes:
             module: empa/cubehandler/245db38-f65efc7eb9
             recipe_sha256: f65efc7eb9c800fb46b694928865ff738f8f41d6b3047170ac6fe0b8bb4e9490
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_itensor_gs:
         default_calc_job_plugin: itensor_spin.ground_state
         with_mpi: false
@@ -1159,7 +1210,9 @@ codes:
             module: empa/itensor/0.4.3-4f7f2f96-offline
             recipe_sha256: f8851732cb6b2892c8597890d62c54ec7108d81164de5735067968899cd87dc7
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
             extras:
                 engine_source_commit: 4f7f2f963bacb5e870fc118842004e31609c7c55
                 engine_sha256: 784c532115ff02208438130c1192a11de9328dfa0b0b3f25a37a92a314f574eb
@@ -1183,7 +1236,9 @@ codes:
             module: empa/itensor/0.4.3-4f7f2f96-offline
             recipe_sha256: f8851732cb6b2892c8597890d62c54ec7108d81164de5735067968899cd87dc7
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
             extras:
                 engine_source_commit: 4f7f2f963bacb5e870fc118842004e31609c7c55
                 engine_sha256: 784c532115ff02208438130c1192a11de9328dfa0b0b3f25a37a92a314f574eb
@@ -1196,19 +1251,21 @@ codes:
         computer: tigu-modules
         label: bader-1.0.5-tigu-module
         description: Versioned support module on Tigu
-        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/bader'
-        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/support/20261116-4e038d5cf9"
+        filepath_executable: '{tigu_stack_root}/bader-94a9544b82/bin/bader'
+        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/bader/20261203-94a9544b82"
         append_text: ''
         runtime_provider:
             host: tigu
-            family: support
+            family: bader
             root: '{tigu_stack_root}'
             module_root: '{tigu_module_root}'
-            prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
-            module: empa/support/20261116-4e038d5cf9
-            recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+            prefix: '{tigu_stack_root}/bader-94a9544b82'
+            module: empa/bader/20261203-94a9544b82
+            recipe_sha256: 94a9544b82c0d2b982e60878dd47689e14aa51e9a8bca288504256e880b303fa
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_wannier90:
         default_calc_job_plugin: wannier90.wannier90
         with_mpi: true
@@ -1216,19 +1273,21 @@ codes:
         computer: tigu-modules
         label: wannier90-4.0.3-tigu-module
         description: Versioned support module on Tigu
-        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/wannier90.x'
-        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/support/20261116-4e038d5cf9"
+        filepath_executable: '{tigu_stack_root}/wannier90-ef55d0546a/bin/wannier90.x'
+        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/wannier90/20261203-ef55d0546a"
         append_text: ''
         runtime_provider:
             host: tigu
-            family: support
+            family: wannier90
             root: '{tigu_stack_root}'
             module_root: '{tigu_module_root}'
-            prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
-            module: empa/support/20261116-4e038d5cf9
-            recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+            prefix: '{tigu_stack_root}/wannier90-ef55d0546a'
+            module: empa/wannier90/20261203-ef55d0546a
+            recipe_sha256: ef55d0546a77db66a18b50bf46634fbf8788c5808a10e3e482c0327db66c73b7
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_skeaf:
         default_calc_job_plugin: skeaf.skeaf
         with_mpi: false
@@ -1236,19 +1295,21 @@ codes:
         computer: tigu-modules
         label: skeaf-1.3.0-tigu-module
         description: Versioned support module on Tigu
-        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/skeaf'
-        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/support/20261116-4e038d5cf9"
+        filepath_executable: '{tigu_stack_root}/skeaf-172439b068/bin/skeaf'
+        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/skeaf/20261203-172439b068"
         append_text: ''
         runtime_provider:
             host: tigu
-            family: support
+            family: skeaf
             root: '{tigu_stack_root}'
             module_root: '{tigu_module_root}'
-            prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
-            module: empa/support/20261116-4e038d5cf9
-            recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+            prefix: '{tigu_stack_root}/skeaf-172439b068'
+            module: empa/skeaf/20261203-172439b068
+            recipe_sha256: 172439b068bd7193e0ddb24cae6e8a0b7702c31325073364d26d3bd37adb7ed1
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_critic2:
         default_calc_job_plugin: critic2
         with_mpi: false
@@ -1256,19 +1317,21 @@ codes:
         computer: tigu-modules
         label: critic2-1.6-tigu-module
         description: Versioned support module on Tigu
-        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/critic2'
-        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/support/20261116-4e038d5cf9"
+        filepath_executable: '{tigu_stack_root}/critic2-a7b04fcf02/bin/critic2'
+        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/critic2/20261203-a7b04fcf02"
         append_text: ''
         runtime_provider:
             host: tigu
-            family: support
+            family: critic2
             root: '{tigu_stack_root}'
             module_root: '{tigu_module_root}'
-            prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
-            module: empa/support/20261116-4e038d5cf9
-            recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+            prefix: '{tigu_stack_root}/critic2-a7b04fcf02'
+            module: empa/critic2/20261203-a7b04fcf02
+            recipe_sha256: a7b04fcf02c9ba573433c8af9c81df400d1b3fb824ae3e497648910942c111ba
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_ppafm:
         default_calc_job_plugin: nanotech_empa.afm
         with_mpi: false
@@ -1276,19 +1339,21 @@ codes:
         computer: tigu-modules
         label: ppafm-0.4.1-tigu-module
         description: Versioned support module on Tigu
-        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/run_ppafm.sh'
-        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/support/20261116-4e038d5cf9"
+        filepath_executable: '{tigu_stack_root}/ppafm-3096e475fc/bin/run_ppafm.sh'
+        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/ppafm/20261203-3096e475fc"
         append_text: ''
         runtime_provider:
             host: tigu
-            family: support
+            family: ppafm
             root: '{tigu_stack_root}'
             module_root: '{tigu_module_root}'
-            prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
-            module: empa/support/20261116-4e038d5cf9
-            recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+            prefix: '{tigu_stack_root}/ppafm-3096e475fc'
+            module: empa/ppafm/20261203-3096e475fc
+            recipe_sha256: 3096e475fc00eba3f9564f5972d1aa2d75e47dfd027d9e9b93c4206cdbe7ab10
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_orca:
         default_calc_job_plugin: orca.orca
         with_mpi: false
@@ -1308,7 +1373,9 @@ codes:
             module: empa/orca/6.1.1-mpi4.1.1
             recipe_sha256: 90eaad784d3946d44caf411a6bdaaa8c93bb3eeb9cc3329f269a91466c4ca46d
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_orca_plot:
         default_calc_job_plugin: empa_orca.orbital_cubes
         with_mpi: false
@@ -1328,7 +1395,9 @@ codes:
             module: empa/orca/6.1.1-mpi4.1.1
             recipe_sha256: 90eaad784d3946d44caf411a6bdaaa8c93bb3eeb9cc3329f269a91466c4ca46d
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_orca_2json:
         default_calc_job_plugin: empa_orca.orbital_catalog
         with_mpi: false
@@ -1348,7 +1417,9 @@ codes:
             module: empa/orca/6.1.1-mpi4.1.1
             recipe_sha256: 90eaad784d3946d44caf411a6bdaaa8c93bb3eeb9cc3329f269a91466c4ca46d
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_orca_tools:
         default_calc_job_plugin: empa_orca.electronic_storage
         with_mpi: false
@@ -1368,7 +1439,9 @@ codes:
             module: empa/orca-helpers/4d92f71
             recipe_sha256: 1528318888a4faf960a1280981e95d057176b07002fac6347c881b7a240908ff
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_orca_dyson:
         default_calc_job_plugin: empa_orca.dyson
         with_mpi: false
@@ -1388,7 +1461,9 @@ codes:
             module: empa/orca-helpers/4d92f71
             recipe_sha256: 1528318888a4faf960a1280981e95d057176b07002fac6347c881b7a240908ff
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_gaussian:
         default_calc_job_plugin: gaussian
         use_double_quotes: false
@@ -1407,7 +1482,9 @@ codes:
             module: empa/gaussian/16
             recipe_sha256: 262ee6338e9ba59d871fdc3bded771d936c825913a121e111834034b8b5d93b1
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_module_pythonjob:
         default_calc_job_plugin: pythonjob.pythonjob
         with_mpi: false
@@ -1427,7 +1504,9 @@ codes:
             module: empa/python/20261116-92064f5184
             recipe_sha256: 92064f5184c0b90a7b872943546952da70cbbf96a1338e48b7b2d4ead827b82a
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
         runtime_checks:
             - arguments:
                   - '{tigu_stack_root}/qe-pp-python-20261116-92064f5184/bin/python'
@@ -1442,19 +1521,21 @@ codes:
         computer: tigu-modules
         label: phonopy-tigu-module
         description: Versioned support module on Tigu
-        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/phonopy'
-        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/support/20261116-4e038d5cf9"
+        filepath_executable: '{tigu_stack_root}/phonopy-899e65a84e/bin/phonopy'
+        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/phonopy/20261203-899e65a84e"
         append_text: ''
         runtime_provider:
             host: tigu
-            family: support
+            family: phonopy
             root: '{tigu_stack_root}'
             module_root: '{tigu_module_root}'
-            prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
-            module: empa/support/20261116-4e038d5cf9
-            recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+            prefix: '{tigu_stack_root}/phonopy-899e65a84e'
+            module: empa/phonopy/20261203-899e65a84e
+            recipe_sha256: 899e65a84e9cdd82a425931dec785ac37c0d9eafb0a79f8b4f3fe683fece68e9
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
     tigu_pythonjob:
         default_calc_job_plugin: pythonjob.pythonjob
         with_mpi: false
@@ -1553,7 +1634,9 @@ codes:
             module: empa/pythtb/2.0.2-6a338b7425
             recipe_sha256: 6a338b742559ffb147a32c1c7d69f1dec92e177163602e9be3388b8137cf5391
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
             extras:
                 pythtb_worker:
                     protocol: empa-pythtb/v1
@@ -1580,7 +1663,9 @@ codes:
             module: empa/quantum/4d92f718-e8c8ef1452
             recipe_sha256: e8c8ef1452ea4bd1f6f565c257ed9ef112244ded9061e25d1cc2c8cd9998c4ea
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
             extras: {}
         manifest:
             source_sha256: d5ab99071241dd1479646a73b1d7a5842d96d807f1193800e01b64ef948a4920
@@ -1722,7 +1807,9 @@ codes:
             module: empa/wan2skeaf/0.2.1-dc1192119d
             recipe_sha256: dc1192119d8cf8c0c62a0b26e4400c7f057a0e7b16bb540a4199741d33c86f7c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+            checker_sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06
+            previous_checker: *old_support_checker
+            previous_checkers: *scoped_support_checkers
             extras:
                 wan2skeaf:
                     version: 0.2.1
@@ -1774,6 +1861,7 @@ setup_tasks:
             - type: ssh
               command: '{tigu_python} /store/{tigu_empa_username}/opt/empa-setup/install-banduppy-runtime.py --executable {tigu_banduppy_python}'
     eiger_cp2k_data:
+        installed_tree: {source: '{config_files}/cp2k', destination: '/users/{cscsuser}/src/cp2k'}
         computer: eiger.alps
         codes:
             - cp2keiger
@@ -1912,7 +2000,7 @@ setup_tasks:
               timeout: 7200
     local_orca_helpers:
         computer: mac-localhost
-        codes: [local_orca_tools, local_orca_dyson]
+        codes: [local_orca_tools, local_orca_dyson, local_orca_character]
         local_runtime_installer: true
         commands:
             - type: local
@@ -1974,14 +2062,10 @@ setup_tasks:
                   - --execute
               stream: true
               timeout: 1800
-    local_native_support:
+    local_bader_runtime:
         computer: mac-localhost
         codes:
             - local_bader
-            - local_wannier90
-            - local_skeaf
-            - local_critic2
-            - local_ppafm
         local_runtime_installer: true
         commands:
             - type: local
@@ -1989,9 +2073,77 @@ setup_tasks:
                   - '{local_python}'
                   - '{config_files}/scripts/install-local-runtime.py'
                   - --recipe
-                  - '{config_files}/runtime-recipes/{local_support_recipe}'
+                  - '{config_files}/runtime-recipes/{local_components_dir}/bader.json'
                   - --prefix
-                  - '{local_support_prefix}'
+                  - '{local_support_prefix}-bader'
+                  - --execute
+              stream: true
+              timeout: 7200
+    local_ppafm_runtime:
+        computer: mac-localhost
+        codes:
+            - local_ppafm
+        local_runtime_installer: true
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/install-local-conda-runtime.py'
+                  - --recipe
+                  - '{config_files}/runtime-recipes/{local_components_dir}/ppafm.json'
+                  - --prefix
+                  - '{local_support_prefix}-ppafm'
+                  - --execute
+              stream: true
+              timeout: 7200
+    local_wannier90_runtime:
+        computer: mac-localhost
+        codes:
+            - local_wannier90
+        local_runtime_installer: true
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/install-local-runtime.py'
+                  - --recipe
+                  - '{config_files}/runtime-recipes/{local_components_dir}/wannier90.json'
+                  - --prefix
+                  - '{local_support_prefix}-wannier90'
+                  - --execute
+              stream: true
+              timeout: 7200
+    local_skeaf_runtime:
+        computer: mac-localhost
+        codes:
+            - local_skeaf
+        local_runtime_installer: true
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/install-local-runtime.py'
+                  - --recipe
+                  - '{config_files}/runtime-recipes/{local_components_dir}/skeaf.json'
+                  - --prefix
+                  - '{local_support_prefix}-skeaf'
+                  - --execute
+              stream: true
+              timeout: 7200
+    local_critic2_runtime:
+        computer: mac-localhost
+        codes:
+            - local_critic2
+        local_runtime_installer: true
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/install-local-runtime.py'
+                  - --recipe
+                  - '{config_files}/runtime-recipes/{local_components_dir}/critic2.json'
+                  - --prefix
+                  - '{local_support_prefix}-critic2'
                   - --execute
               stream: true
               timeout: 7200
@@ -2131,14 +2283,30 @@ setup_tasks:
                   - '{tigu_stack_source_id}'
               stream: true
               timeout: 10800
-    tigu_modules_support:
+    tigu_modules_bader:
         computer: tigu-modules
         codes:
-            - tigu_module_phonopy
             - tigu_module_bader
-            - tigu_module_wannier90
-            - tigu_module_skeaf
-            - tigu_module_critic2
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/apply-tigu-stack.py'
+                  - --host
+                  - tigu
+                  - --root
+                  - '{tigu_stack_root}'
+                  - --module-root
+                  - '{tigu_module_root}'
+                  - --family
+                  - bader
+                  - --expected-source
+                  - '{tigu_stack_source_id}'
+              stream: true
+              timeout: 10800
+    tigu_modules_ppafm:
+        computer: tigu-modules
+        codes:
             - tigu_module_ppafm
         commands:
             - type: local
@@ -2152,7 +2320,91 @@ setup_tasks:
                   - --module-root
                   - '{tigu_module_root}'
                   - --family
-                  - support
+                  - ppafm
+                  - --expected-source
+                  - '{tigu_stack_source_id}'
+              stream: true
+              timeout: 10800
+    tigu_modules_wannier90:
+        computer: tigu-modules
+        codes:
+            - tigu_module_wannier90
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/apply-tigu-stack.py'
+                  - --host
+                  - tigu
+                  - --root
+                  - '{tigu_stack_root}'
+                  - --module-root
+                  - '{tigu_module_root}'
+                  - --family
+                  - wannier90
+                  - --expected-source
+                  - '{tigu_stack_source_id}'
+              stream: true
+              timeout: 10800
+    tigu_modules_skeaf:
+        computer: tigu-modules
+        codes:
+            - tigu_module_skeaf
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/apply-tigu-stack.py'
+                  - --host
+                  - tigu
+                  - --root
+                  - '{tigu_stack_root}'
+                  - --module-root
+                  - '{tigu_module_root}'
+                  - --family
+                  - skeaf
+                  - --expected-source
+                  - '{tigu_stack_source_id}'
+              stream: true
+              timeout: 10800
+    tigu_modules_critic2:
+        computer: tigu-modules
+        codes:
+            - tigu_module_critic2
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/apply-tigu-stack.py'
+                  - --host
+                  - tigu
+                  - --root
+                  - '{tigu_stack_root}'
+                  - --module-root
+                  - '{tigu_module_root}'
+                  - --family
+                  - critic2
+                  - --expected-source
+                  - '{tigu_stack_source_id}'
+              stream: true
+              timeout: 10800
+    tigu_modules_phonopy:
+        computer: tigu-modules
+        codes:
+            - tigu_module_phonopy
+        commands:
+            - type: local
+              arguments:
+                  - '{local_python}'
+                  - '{config_files}/scripts/apply-tigu-stack.py'
+                  - --host
+                  - tigu
+                  - --root
+                  - '{tigu_stack_root}'
+                  - --module-root
+                  - '{tigu_module_root}'
+                  - --family
+                  - phonopy
                   - --expected-source
                   - '{tigu_stack_source_id}'
               stream: true
@@ -2400,6 +2652,7 @@ localhost_platforms:
             - local_orca
             - local_orca_2json
             - local_orca_cube_render
+            - local_orca_character
             - local_orca_dyson
             - local_orca_plot
             - local_orca_tools
@@ -2422,6 +2675,8 @@ localhost_platforms:
             local_render_recipe: "tigu/render.json"
             local_julia_recipe: "tigu/julia.json"
             local_support_recipe: "tigu/support.json"
+            local_components_dir: tigu
+            local_critic2_sha256: a7b04fcf02c9ba573433c8af9c81df400d1b3fb824ae3e497648910942c111ba
             local_support_sha256: "4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b"
             local_phonopy_recipe: "phonopy-3.5.1-linux-x86_64.json"
             local_phonopy_sha256: "18cd92daa4ec70a929b00c0036b050772a7f4118be6cab61157c281fc72c2815"
@@ -2453,6 +2708,8 @@ localhost_platforms:
             local_orca_mpi_recipe: openmpi-4.1.8-linux-x86_64.json
             local_orca_archive_name: orca_6_1_1_linux_x86-64_shared_openmpi418.tar.xz
             local_orca_archive_sha256: a0bc1d6d2c3c00620367bbc5dbf2b3a7018abc92d1ff65f06cec46f75350b9be
-            local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-d16d2713-x86_64
+            local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-868c0ef2-x86_64
             local_orca_helpers_recipe: orca-helpers-linux-x86_64.json
-            local_orca_helpers_sha256: d16d2713f1ef5bed6b9e9208f325d38efdd2c5ae376ba9cbc0d6fc55655296c6
+            previous_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-d16d2713-x86_64
+            previous_orca_helpers_sha256: d16d2713f1ef5bed6b9e9208f325d38efdd2c5ae376ba9cbc0d6fc55655296c6
+            local_orca_helpers_sha256: 868c0ef2b0fcab91b0956a749c606ef144bef39918893cfe502de42a20c6a603

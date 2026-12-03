@@ -157,7 +157,7 @@ def print_summary(result, receipt=None):
     print(json.dumps(summary, indent=2))
 
 
-def build_sources(recipe, prefix, downloads, env, log):
+def build_sources(recipe, prefix, downloads, env, log, work):
     """Build only native sources declared in the reviewed recipe, not the app."""
     for key in (
         "CC",
@@ -200,7 +200,7 @@ def build_sources(recipe, prefix, downloads, env, log):
         )
         if entry is None:
             fail("A native build has no hashed source artifact.")
-        build_root = prefix / ".empa-build" / build["artifact"]
+        build_root = work / "build" / build["artifact"]
         build_root.mkdir(parents=True, exist_ok=False)
         with tarfile.open(entry) as archive:
             top = build["archive_root"]
@@ -232,15 +232,21 @@ def build_sources(recipe, prefix, downloads, env, log):
             run([replace(v) for v in command], build_env, log, cwd=source)
 
 
-def artifact(spec, directory):
+def artifact(spec, directory, previous_cache=None):
     """Hash every artifact, including a pre-existing download, before use."""
     url, digest = spec["url"], spec["sha256"]
     if not url.startswith("https://") or not re.fullmatch(r"[0-9a-f]{64}", digest):
         fail("Artifacts require an HTTPS URL and full SHA-256.")
-    directory = guarded_path(directory / digest)
     filename = spec.get("filename", unquote(url.rsplit("/", 1)[-1]))
     if Path(filename).name != filename or filename in {".", ".."}:
         fail("An artifact filename must be a basename.")
+    if previous_cache is not None:
+        previous = guarded_path(previous_cache / digest / filename)
+        if previous.is_file():
+            if checksum(previous) != digest:
+                fail("Cached artifact SHA-256 differs from the recipe.")
+            return previous
+    directory = guarded_path(directory / digest)
     path = directory / filename
     directory.mkdir(parents=True, exist_ok=True)
     if path.is_symlink():
@@ -255,9 +261,14 @@ def artifact(spec, directory):
                             shutil.copyfileobj(response, stream)
                         break
                     except (TimeoutError, urllib.error.URLError) as error:
-                        if attempt == 3 or not isinstance(getattr(error, "reason", error), TimeoutError):
+                        if attempt == 3 or not isinstance(
+                            getattr(error, "reason", error), TimeoutError
+                        ):
                             raise
-                        print(f"Download timed out for {filename}. Retrying ({attempt + 1}/3).", flush=True)
+                        print(
+                            f"Download timed out for {filename}. Retrying ({attempt + 1}/3).",
+                            flush=True,
+                        )
                         stream.seek(0)
                         stream.truncate()
                 stream.flush()
@@ -299,24 +310,27 @@ def verify(prefix, recipe, env, log):
         python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
         site = prefix / f"lib/python{python_version}/site-packages"
         local_env["PYTHONPATH"] = str(site)
-    check_root = Path(
-        tempfile.mkdtemp(prefix="." + prefix.name + "-checks-", dir=prefix.parent)
-    )
-    if recipe["kind"] == "conda" and any(
-        a.get("type") == "python-source" for a in recipe.get("artifacts", [])
-    ):
-        run(
-            [prefix / "bin/python", "-m", "pip", "check"],
-            local_env,
-            log,
-            cwd=check_root,
-        )
-    for arguments in recipe.get("checks", []):
-        command = [
-            str(prefix / v[8:]) if v.startswith("@PREFIX/") else v for v in arguments
-        ]
-        command = [sys.executable if v == "@PYTHON" else v for v in command]
-        run(command, local_env, log, cwd=check_root)
+    with tempfile.TemporaryDirectory(
+        prefix=f".{prefix.name}-checks-", dir=prefix.parent
+    ) as directory:
+        check_root = Path(directory)
+        local_env = temporary_environment(local_env, check_root)
+        if recipe["kind"] == "conda" and any(
+            a.get("type") == "python-source" for a in recipe.get("artifacts", [])
+        ):
+            run(
+                [prefix / "bin/python", "-m", "pip", "check"],
+                local_env,
+                log,
+                cwd=check_root,
+            )
+        for arguments in recipe.get("checks", []):
+            command = [
+                str(prefix / v[8:]) if v.startswith("@PREFIX/") else v
+                for v in arguments
+            ]
+            command = [sys.executable if v == "@PYTHON" else v for v in command]
+            run(command, local_env, log, cwd=check_root)
 
 
 def install_source_files(prefix, recipe, downloads):
@@ -347,6 +361,175 @@ def install_source_files(prefix, recipe, downloads):
             fail("Canonical worker source SHA-256 differs from its recipe.")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
+
+
+def temporary_environment(env, work):
+    """Keep package extraction and tool caches on the runtime volume, per invocation."""
+    return {
+        **env,
+        "TMPDIR": str(work),
+        "CONDA_PKGS_DIRS": str(work / "packages"),
+        "MAMBA_ROOT_PREFIX": str(work / "mamba"),
+        "CONDA_ALLOW_SOFTLINKS": "false",
+        "CONDA_ALWAYS_SOFTLINK": "false",
+        "PIP_CACHE_DIR": str(work / "pip"),
+        "XDG_CACHE_HOME": str(work / "cache"),
+        "MPLCONFIGDIR": str(work / "matplotlib"),
+        "AIIDA_PATH": str(work / "aiida"),
+    }
+
+
+def install_packages(recipe, prefix, env, log, work):
+    cache = work / "downloads"
+    downloads = []
+    for index, spec in enumerate(recipe["artifacts"], start=1):
+        print(
+            f"Artifact {index}/{len(recipe['artifacts'])}: {spec['name']}",
+            flush=True,
+        )
+        downloads.append(
+            artifact(spec, cache, prefix.parent / ".empa-runtime-artifacts")
+        )
+    if recipe["kind"] == "conda":
+        manager = (
+            shutil.which("micromamba") or shutil.which("mamba") or shutil.which("conda")
+        )
+        if not manager:
+            fail(
+                "This runtime needs its selected "
+                "micromamba/mamba/conda package manager."
+            )
+        explicit = work / "packages.explicit.txt"
+        conda_files = [
+            p
+            for p, spec in zip(downloads, recipe["artifacts"], strict=True)
+            if spec.get("type", "conda") == "conda"
+        ]
+        explicit.write_text(
+            "@EXPLICIT\n" + "\n".join(p.as_uri() for p in conda_files) + "\n"
+        )
+        run(
+            [
+                manager,
+                "create",
+                "--yes",
+                "--offline",
+                "--prefix",
+                prefix,
+                "--file",
+                explicit,
+            ],
+            env,
+            log,
+        )
+        build_sources(recipe, prefix, downloads, env, log, work)
+        python_files = [
+            p.as_uri() + "#sha256=" + spec["sha256"]
+            for p, spec in zip(downloads, recipe["artifacts"], strict=True)
+            if spec.get("type") == "python-source"
+        ]
+        if python_files:
+            run(
+                [
+                    prefix / "bin/python",
+                    "-m",
+                    "pip",
+                    "install",
+                    "--no-index",
+                    "--no-deps",
+                    "--no-build-isolation",
+                    *python_files,
+                ],
+                env,
+                log,
+            )
+    elif recipe["kind"] == "pip-prefix":
+        wheels = [
+            p.as_uri() + "#sha256=" + spec["sha256"]
+            for p, spec in zip(downloads, recipe["artifacts"], strict=True)
+        ]
+        run(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "--no-deps",
+                "--no-index",
+                "--ignore-installed",
+                "--prefix",
+                prefix,
+                *wheels,
+            ],
+            env,
+            log,
+        )
+    elif recipe["kind"] == "venv":
+        wheels = [
+            p.as_uri() + "#sha256=" + spec["sha256"]
+            for p, spec in zip(downloads, recipe["artifacts"], strict=True)
+            if spec.get("type") not in {"source-files", "python-source"}
+        ]
+        venv.EnvBuilder(with_pip=True, symlinks=False).create(prefix)
+        run(
+            [
+                prefix / "bin/python",
+                "-m",
+                "pip",
+                "install",
+                "--no-deps",
+                "--no-index",
+                *wheels,
+            ],
+            env,
+            log,
+        )
+        sources = [
+            p.as_uri()
+            + "#sha256="
+            + spec["sha256"]
+            + (
+                "&subdirectory=" + spec["subdirectory"]
+                if spec.get("subdirectory")
+                else ""
+            )
+            for p, spec in zip(downloads, recipe["artifacts"], strict=True)
+            if spec.get("type") == "python-source"
+        ]
+        if sources:
+            run(
+                [
+                    prefix / "bin/python",
+                    "-m",
+                    "pip",
+                    "install",
+                    "--no-index",
+                    "--no-deps",
+                    "--no-build-isolation",
+                    *sources,
+                ],
+                env,
+                log,
+            )
+    else:
+        with tarfile.open(downloads[0]) as archive:
+            members = archive.getmembers()
+            top = recipe["archive_root"]
+            if any(m.name != top and not m.name.startswith(top + "/") for m in members):
+                fail("Archive members differ from the expected release root.")
+            with tempfile.TemporaryDirectory(dir=prefix.parent) as directory:
+                archive.extractall(directory, filter="data")
+                (Path(directory) / top).rename(prefix)
+    install_source_files(prefix, recipe, downloads)
+    for name, text in recipe.get("launchers", {}).items():
+        if Path(name).is_absolute() or ".." in Path(name).parts:
+            fail("A generated launcher must stay inside the runtime.")
+        path = prefix / name
+        if not path.is_relative_to(prefix) or path.exists() or path.is_symlink():
+            fail("A generated launcher would overwrite an installed file.")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text.replace("@PREFIX@", shlex.quote(str(prefix))))
+        path.chmod(0o755)
 
 
 def install(recipe_path, prefix, execute=False):
@@ -439,158 +622,18 @@ def install(recipe_path, prefix, execute=False):
     with record.open("x") as stream:
         json.dump(result, stream, indent=2)
     try:
-        cache = prefix.parent / ".empa-runtime-artifacts"
-        downloads = []
-        for index, spec in enumerate(recipe["artifacts"], start=1):
-            print(
-                f"Artifact {index}/{len(recipe['artifacts'])}: {spec['name']}",
-                flush=True,
+        with tempfile.TemporaryDirectory(
+            prefix=f".{prefix.name}-install-", dir=prefix.parent
+        ) as directory:
+            work = Path(directory)
+            install_packages(
+                recipe, prefix, temporary_environment(env, work), log, work
             )
-            downloads.append(artifact(spec, cache))
-        if recipe["kind"] == "conda":
-            manager = (
-                shutil.which("micromamba")
-                or shutil.which("mamba")
-                or shutil.which("conda")
-            )
-            if not manager:
-                fail(
-                    "This runtime needs its selected "
-                    "micromamba/mamba/conda package manager."
-                )
-            explicit = record.with_suffix(".explicit.txt")
-            conda_files = [
-                p
-                for p, spec in zip(downloads, recipe["artifacts"], strict=True)
-                if spec.get("type", "conda") == "conda"
-            ]
-            explicit.write_text(
-                "@EXPLICIT\n" + "\n".join(p.as_uri() for p in conda_files) + "\n"
-            )
-            run(
-                [
-                    manager,
-                    "create",
-                    "--yes",
-                    "--offline",
-                    "--prefix",
-                    prefix,
-                    "--file",
-                    explicit,
-                ],
-                env,
-                log,
-            )
-            build_sources(recipe, prefix, downloads, env, log)
-            python_files = [
-                p.as_uri() + "#sha256=" + spec["sha256"]
-                for p, spec in zip(downloads, recipe["artifacts"], strict=True)
-                if spec.get("type") == "python-source"
-            ]
-            if python_files:
-                run(
-                    [
-                        prefix / "bin/python",
-                        "-m",
-                        "pip",
-                        "install",
-                        "--no-index",
-                        "--no-deps",
-                        "--no-build-isolation",
-                        *python_files,
-                    ],
-                    env,
-                    log,
-                )
-        elif recipe["kind"] == "pip-prefix":
-            wheels = [
-                p.as_uri() + "#sha256=" + spec["sha256"]
-                for p, spec in zip(downloads, recipe["artifacts"], strict=True)
-            ]
-            run(
-                [
-                    sys.executable,
-                    "-m",
-                    "pip",
-                    "install",
-                    "--no-deps",
-                    "--no-index",
-                    "--ignore-installed",
-                    "--prefix",
-                    prefix,
-                    *wheels,
-                ],
-                env,
-                log,
-            )
-        elif recipe["kind"] == "venv":
-            wheels = [
-                p.as_uri() + "#sha256=" + spec["sha256"]
-                for p, spec in zip(downloads, recipe["artifacts"], strict=True)
-                if spec.get("type") not in {"source-files", "python-source"}
-            ]
-            venv.EnvBuilder(with_pip=True, symlinks=False).create(prefix)
-            run(
-                [
-                    prefix / "bin/python",
-                    "-m",
-                    "pip",
-                    "install",
-                    "--no-deps",
-                    "--no-index",
-                    *wheels,
-                ],
-                env,
-                log,
-            )
-            sources = [
-                p.as_uri()
-                + "#sha256="
-                + spec["sha256"]
-                + (
-                    "&subdirectory=" + spec["subdirectory"]
-                    if spec.get("subdirectory")
-                    else ""
-                )
-                for p, spec in zip(downloads, recipe["artifacts"], strict=True)
-                if spec.get("type") == "python-source"
-            ]
-            if sources:
-                run(
-                    [
-                        prefix / "bin/python",
-                        "-m",
-                        "pip",
-                        "install",
-                        "--no-index",
-                        "--no-deps",
-                        "--no-build-isolation",
-                        *sources,
-                    ],
-                    env,
-                    log,
-                )
-        else:
-            with tarfile.open(downloads[0]) as archive:
-                members = archive.getmembers()
-                top = recipe["archive_root"]
-                if any(
-                    m.name != top and not m.name.startswith(top + "/") for m in members
-                ):
-                    fail("Archive members differ from the expected release root.")
-                with tempfile.TemporaryDirectory(dir=prefix.parent) as directory:
-                    archive.extractall(directory, filter="data")
-                    (Path(directory) / top).rename(prefix)
-        install_source_files(prefix, recipe, downloads)
-        for name, text in recipe.get("launchers", {}).items():
-            if Path(name).is_absolute() or ".." in Path(name).parts:
-                fail("A generated launcher must stay inside the runtime.")
-            path = prefix / name
-            if not path.is_relative_to(prefix) or path.exists() or path.is_symlink():
-                fail("A generated launcher would overwrite an installed file.")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text.replace("@PREFIX@", shlex.quote(str(prefix))))
-            path.chmod(0o755)
+            for path in prefix.rglob("*"):
+                if path.is_symlink() and path.resolve().is_relative_to(work):
+                    fail(
+                        f"Installed symlink depends on temporary installer files: {path}"
+                    )
         verify(prefix, recipe, env, log)
         print("Recording installed source, data and library fingerprints", flush=True)
         result.update(
@@ -601,7 +644,7 @@ def install(recipe_path, prefix, execute=False):
         if recipe.get("code_extras"):
             result["code_extras"] = recipe["code_extras"]
             for value in result["code_extras"].values():
-                if value.pop("hash_launcher", None):
+                if isinstance(value, dict) and value.pop("hash_launcher", None):
                     value["launcher_sha256"] = checksum(
                         prefix / recipe["executables"][0]
                     )

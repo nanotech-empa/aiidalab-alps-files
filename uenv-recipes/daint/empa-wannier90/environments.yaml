@@ -1,0 +1,17 @@
+gcc-env:
+  compiler:
+  - toolchain: gcc
+    spec: gcc@13
+  unify: true
+  specs:
+  - gcc@13
+  - cray-mpich@8.1.30
+  - openblas@0.3.28 threads=none
+  views:
+    default:
+      link: all
+      uenv:
+        add_compilers: true
+  mpi:
+    spec: cray-mpich@8.1.30
+    gpu: null

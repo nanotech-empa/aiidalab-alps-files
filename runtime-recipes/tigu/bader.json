@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "kind": "conda",
+  "architecture": "x86_64",
+  "id": "bader-x86_64-20261203",
+  "artifacts": [
+    {
+      "name": "libgomp",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libgomp-16.2.0-he0feb66_7.conda",
+      "sha256": "92a0bb350c7be6a4eedcb4e111c60aefd176018e6b1c009a6e025dbe9bbcd758"
+    },
+    {
+      "name": "_openmp_mutex",
+      "version": "4.5",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/_openmp_mutex-4.5-20_gnu.conda",
+      "sha256": "1dd3fffd892081df9726d7eb7e0dea6198962ba775bd88842135a4ddb4deb3c9"
+    },
+    {
+      "name": "libgcc",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libgcc-16.2.0-ha9f2e26_7.conda",
+      "sha256": "e031634c3a928f9594eba868bc46ef5230d6571a364a0c63215b06c4563bfcea"
+    },
+    {
+      "name": "libgfortran5",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libgfortran5-16.2.0-h6b99dfc_7.conda",
+      "sha256": "04dbab12c925b92977bb835dd2f5eda413607afa79f95a554e5a04b07a380322"
+    },
+    {
+      "name": "libgfortran",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/libgfortran-16.2.0-h69a702a_7.conda",
+      "sha256": "9682ae4dd11487e10b904b3cb3ab6379cad25233d45fdfdf90d54349df244494"
+    },
+    {
+      "name": "bader",
+      "version": "1.0.5",
+      "url": "https://conda.anaconda.org/conda-forge/linux-64/bader-1.0.5-h80e97c0_2.conda",
+      "sha256": "eb49a894c2ff54dd366175f971122e4079eb92be43a78c4c4773ec40370efbed"
+    }
+  ],
+  "executables": [
+    "bin/bader"
+  ]
+}

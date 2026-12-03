@@ -1,0 +1,173 @@
+# Original full support runtime definitions used to validate existing installations.
+retained_support:
+  orca_dyson:
+    computer: mac-localhost
+    receipt: '{previous_orca_helpers_prefix}/empa-runtime.json'
+    recipe_sha256: '{previous_orca_helpers_sha256}'
+    codes:
+      local_orca_dyson:
+        filepath_executable: '{previous_orca_helpers_prefix}/bin/orca-dyson'
+  localhost:
+    computer: mac-localhost
+    receipt: '{local_support_prefix}/empa-runtime.json'
+    recipe_sha256: '{local_support_sha256}'
+    codes:
+      local_bader:
+        filepath_executable: '{local_support_prefix}/bin/bader'
+        prepend_text: 'export PATH="{local_support_prefix}/bin:$PATH"
+
+          export LD_LIBRARY_PATH="{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+          export OMP_NUM_THREADS=1
+
+          export OPENBLAS_NUM_THREADS=1'
+      local_ppafm:
+        filepath_executable: '{local_support_prefix}/bin/run_ppafm.sh'
+        prepend_text: 'export PATH="{local_support_prefix}/bin:$PATH"
+
+          export LD_LIBRARY_PATH="{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+          export OMP_NUM_THREADS=1
+
+          export OPENBLAS_NUM_THREADS=1'
+      local_wannier90:
+        filepath_executable: '{local_support_prefix}/bin/wannier90.x'
+        prepend_text: 'export PATH="{local_support_prefix}/bin:$PATH"
+
+          export LD_LIBRARY_PATH="{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+          export OMP_NUM_THREADS=1
+
+          export OPENBLAS_NUM_THREADS=1'
+      local_skeaf:
+        filepath_executable: '{local_support_prefix}/bin/skeaf'
+        prepend_text: 'export PATH="{local_support_prefix}/bin:$PATH"
+
+          export LD_LIBRARY_PATH="{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+          export OMP_NUM_THREADS=1
+
+          export OPENBLAS_NUM_THREADS=1'
+      local_critic2:
+        filepath_executable: '{local_support_prefix}/bin/critic2'
+        prepend_text: 'export PATH="{local_support_prefix}/bin:$PATH"
+
+          export LD_LIBRARY_PATH="{local_support_prefix}/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+          export OMP_NUM_THREADS=1
+
+          export OPENBLAS_NUM_THREADS=1'
+        runtime_checks:
+        - arguments:
+          - '{local_support_prefix}/bin/critic2'
+          - --version
+          contains: critic2 (development), version 1.4.339
+        runtime_receipt:
+          path: '{local_support_prefix}/empa-runtime.json'
+          recipe_sha256: '{local_support_sha256}'
+          extras: {}
+  tigu:
+    computer: tigu-modules
+    codes:
+      tigu_module_bader:
+        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/bader'
+        prepend_text: 'source /etc/profile.d/lmod.sh
+
+          module use "{tigu_module_root}"
+
+          module load empa/support/20261116-4e038d5cf9'
+        runtime_provider:
+          host: tigu
+          family: support
+          root: '{tigu_stack_root}'
+          module_root: '{tigu_module_root}'
+          prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
+          module: empa/support/20261116-4e038d5cf9
+          recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+          checker: '{tigu_stack_root}/sources/1415300aaf699769cbffb1c08962b90c6169778df91bf97d79033246915f7d06/scripts/deploy-tigu-modules.py'
+          checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+      tigu_module_ppafm:
+        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/run_ppafm.sh'
+        prepend_text: 'source /etc/profile.d/lmod.sh
+
+          module use "{tigu_module_root}"
+
+          module load empa/support/20261116-4e038d5cf9'
+        runtime_provider:
+          host: tigu
+          family: support
+          root: '{tigu_stack_root}'
+          module_root: '{tigu_module_root}'
+          prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
+          module: empa/support/20261116-4e038d5cf9
+          recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+          checker: '{tigu_stack_root}/sources/1415300aaf699769cbffb1c08962b90c6169778df91bf97d79033246915f7d06/scripts/deploy-tigu-modules.py'
+          checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+      tigu_module_wannier90:
+        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/wannier90.x'
+        prepend_text: 'source /etc/profile.d/lmod.sh
+
+          module use "{tigu_module_root}"
+
+          module load empa/support/20261116-4e038d5cf9'
+        runtime_provider:
+          host: tigu
+          family: support
+          root: '{tigu_stack_root}'
+          module_root: '{tigu_module_root}'
+          prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
+          module: empa/support/20261116-4e038d5cf9
+          recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+          checker: '{tigu_stack_root}/sources/1415300aaf699769cbffb1c08962b90c6169778df91bf97d79033246915f7d06/scripts/deploy-tigu-modules.py'
+          checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+      tigu_module_skeaf:
+        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/skeaf'
+        prepend_text: 'source /etc/profile.d/lmod.sh
+
+          module use "{tigu_module_root}"
+
+          module load empa/support/20261116-4e038d5cf9'
+        runtime_provider:
+          host: tigu
+          family: support
+          root: '{tigu_stack_root}'
+          module_root: '{tigu_module_root}'
+          prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
+          module: empa/support/20261116-4e038d5cf9
+          recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+          checker: '{tigu_stack_root}/sources/1415300aaf699769cbffb1c08962b90c6169778df91bf97d79033246915f7d06/scripts/deploy-tigu-modules.py'
+          checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+      tigu_module_critic2:
+        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/critic2'
+        prepend_text: 'source /etc/profile.d/lmod.sh
+
+          module use "{tigu_module_root}"
+
+          module load empa/support/20261116-4e038d5cf9'
+        runtime_provider:
+          host: tigu
+          family: support
+          root: '{tigu_stack_root}'
+          module_root: '{tigu_module_root}'
+          prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
+          module: empa/support/20261116-4e038d5cf9
+          recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+          checker: '{tigu_stack_root}/sources/1415300aaf699769cbffb1c08962b90c6169778df91bf97d79033246915f7d06/scripts/deploy-tigu-modules.py'
+          checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6
+      tigu_module_phonopy:
+        filepath_executable: '{tigu_stack_root}/support-20261116-4e038d5cf9/bin/phonopy'
+        prepend_text: 'source /etc/profile.d/lmod.sh
+
+          module use "{tigu_module_root}"
+
+          module load empa/support/20261116-4e038d5cf9'
+        runtime_provider:
+          host: tigu
+          family: support
+          root: '{tigu_stack_root}'
+          module_root: '{tigu_module_root}'
+          prefix: '{tigu_stack_root}/support-20261116-4e038d5cf9'
+          module: empa/support/20261116-4e038d5cf9
+          recipe_sha256: 4e038d5cf9bd89b3b3e3db4bf7ae45159698af070a3e51ebdcbd54825a98022b
+          checker: '{tigu_stack_root}/sources/1415300aaf699769cbffb1c08962b90c6169778df91bf97d79033246915f7d06/scripts/deploy-tigu-modules.py'
+          checker_sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6

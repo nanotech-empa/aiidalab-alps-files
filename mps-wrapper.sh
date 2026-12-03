@@ -12,7 +12,9 @@ fi
 sleep 5
 # Run the command
 "$@"
+code_status=$?
 # Quit MPS control daemon before exiting
 if [ $SLURM_LOCALID -eq 0 ]; then
     echo quit | nvidia-cuda-mps-control
 fi
+exit "$code_status"

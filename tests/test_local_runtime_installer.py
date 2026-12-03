@@ -179,7 +179,7 @@ def test_venv_source_subdirectory_is_installed_offline_without_app_state(
     monkeypatch.setattr(
         installer,
         "artifact",
-        lambda spec, cache: source if spec.get("type") == "python-source" else wheel,
+        lambda spec, cache, previous_cache=None: source if spec.get("type") == "python-source" else wheel,
     )
     monkeypatch.setattr(
         installer,
@@ -327,6 +327,7 @@ def test_all_versioned_artifacts_have_hashes_and_expected_owners():
                     "https://codeload.github.com/nanotech-empa/",
                     "https://codeload.github.com/aoterodelaroza/critic2/",
                     "https://codeload.github.com/aiidaplugins/aiida-skeaf/",
+                    "https://codeload.github.com/ezpzbz/aiida-orca/",
                     "https://download.open-mpi.org/release/open-mpi/v4.1/",
                 )
             )
@@ -369,5 +370,109 @@ def test_native_checks_never_write_into_source_checkout(tmp_path, monkeypatch):
         tmp_path / "log",
     )
     assert observed and observed[0].parent == prefix.parent
-    assert observed[0] != prefix and (observed[0] / "CRASH").exists()
+    assert observed[0] != prefix and not observed[0].exists()
     assert not (prefix / "CRASH").exists()
+
+
+@pytest.fixture
+def retry_installer(monkeypatch):
+    import runpy
+
+    retry = runpy.run_path(
+        str(SPEC.origin).replace(
+            "install-local-runtime.py", "install-local-conda-runtime.py"
+        )
+    )
+    monkeypatch.setitem(retry["native"], "install", installer.install)
+    return retry
+
+
+@pytest.mark.parametrize("message", ["critical libmamba Write failed", "error libmamba Error when extracting package"])
+@pytest.mark.parametrize("populated", [False, True])
+def test_retry_conda_cache_write_failure_preserves_evidence(
+    recipe, tmp_path, monkeypatch, populated, retry_installer, message
+):
+    prefix = tmp_path / "ppafm"
+    path = recipe(kind="conda", executables=[])
+    cache = tmp_path / ".empa-conda-cache" / prefix.name
+    calls = []
+
+    def mamba(args, env, log):
+        calls.append(args)
+        if len(calls) == 1:
+            (prefix / "conda-meta").mkdir(parents=True)
+            (prefix / "conda-meta/history").touch()
+            cache.mkdir(parents=True)
+            (cache / "partial").write_text("old extraction")
+            log.write_text(message + "\n")
+            raise subprocess.CalledProcessError(1, args)
+        assert not cache.exists() and not prefix.exists()
+        prefix.mkdir()
+
+    monkeypatch.setattr(installer.shutil, "which", lambda _: "/bin/mamba")
+    monkeypatch.setattr(installer, "run", mamba)
+    with pytest.raises(subprocess.CalledProcessError):
+        retry_installer["install"](path, prefix, True)
+    if populated:
+        (prefix / "keep").touch()
+        with pytest.raises(ValueError, match="Prefix exists"):
+            retry_installer["install"](path, prefix, True)
+        assert (prefix / "keep").is_file() and len(calls) == 1
+        return
+    assert retry_installer["install"](path, prefix)["status"] == "PLAN_ONLY"
+    assert (cache / "partial").exists() and not list(tmp_path.glob(".ppafm-failed-*"))
+    assert (
+        retry_installer["install"](path, prefix, True)["status"]
+        == "INSTALLED_AND_CHECKED"
+    )
+    (previous,) = tmp_path.glob(".ppafm-failed-*")
+    assert not (previous / "package-cache").exists()
+    assert (
+        json.loads((previous / ".ppafm-installation.json").read_text())["status"]
+        == "FAILED"
+    )
+    assert (
+        retry_installer["install"](path, prefix)["status"]
+        == "MATCHING_EXISTING_RUNTIME"
+    )
+
+
+def test_concurrent_runtime_install_is_reported(recipe, tmp_path, retry_installer):
+    path = recipe()
+    prefix = tmp_path / "runtime"
+    with (tmp_path / ".runtime-installation.lock").open("w") as lock:
+        retry_installer["fcntl"].flock(lock, retry_installer["fcntl"].LOCK_EX)
+        with pytest.raises(ValueError, match="Another installer"):
+            retry_installer["install"](path, prefix, True)
+    assert not prefix.exists()
+
+
+def test_cleanup_keeps_installed_hardlinks_and_unrelated_files(recipe, tmp_path, monkeypatch):
+    import os
+
+    unrelated = tmp_path / ".empa-conda-cache" / "another-runtime" / "keep"
+    unrelated.parent.mkdir(parents=True)
+    unrelated.write_text("another installation")
+    prefix = tmp_path / "target"
+    staged = []
+    monkeypatch.setattr(installer.shutil, "which", lambda _: "/bin/mamba")
+
+    def materialize(args, env, log):
+        packages = Path(env["CONDA_PKGS_DIRS"])
+        staged.append(packages.parent)
+        packages.mkdir()
+        f = packages / "worker"
+        f.write_text("#!/bin/sh\nexit 0\n")
+        f.chmod(0o755)
+        (prefix / "bin").mkdir(parents=True)
+        os.link(f, prefix / "bin/worker")
+        (Path(env["TMPDIR"]) / "build-object").write_bytes(b"object")
+
+    monkeypatch.setattr(installer, "run", materialize)
+    path = recipe(kind="conda")
+    assert installer.install(path, prefix, True)["status"] == "INSTALLED_AND_CHECKED"
+    assert staged and not staged[0].exists()
+    assert unrelated.read_text() == "another installation"
+    assert (prefix / "bin/worker").stat().st_nlink == 1
+    subprocess.run([prefix / "bin/worker"], check=True)
+    assert installer.install(path, prefix, True)["status"] == "MATCHING_EXISTING_RUNTIME"

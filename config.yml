@@ -1,6 +1,6 @@
 ---
 schema_version: 5
-includes: [runtime-catalog.yml, connection-help.yml, application-codes.yml, applications.yml]
+includes: [retained-support.yml, runtime-catalog.yml, connection-help.yml, application-codes.yml, applications.yml]
 variables:
     remotehost1: daint.alps.cscs.ch
     conda_init: source /users/{cscsuser}/miniconda3/bin/activate
@@ -9,8 +9,8 @@ variables:
     qe_version: '7.5'
     qeeiger_uenv: quantumespresso/v7.4.1:v2
     qeeiger_version: '7.4'
-    wannier90_version: 3.1.0
-    wannier90_uenv: quantumespresso/v7.5:v3
+    wannier90_version: 4.0.4
+    wannier90_uenv: empa-wannier90/4.0.4:3147654994
     cp2keiger_uenv: cp2k/2025.1:v3
     cp2keiger_version: '2025.1'
     cp2k_uenv: cp2k/2026.2:v1
@@ -444,15 +444,18 @@ codes:
         append_text: ' '
         computer: daint.alps
         default_calc_job_plugin: wannier90.wannier90
-        description: wannier90.x {wannier90_uenv}
-        filepath_executable: /user-environment/env/default/bin/wannier90.x
+        description: Wannier90 with Cray MPICH in {wannier90_uenv}
+        runtime_checks:
+            - arguments: [test, -x, '/users/{cscsuser}/bin/mps-wrapper.sh']
+        filepath_executable: /user-environment/native/wannier90/bin/wannier90.x
         label: wannier90-{wannier90_version}
         prepend_text: |
             #SBATCH --uenv={wannier90_uenv}
-            # set environment
+            #SBATCH --view=default
             export MPICH_GPU_SUPPORT_ENABLED=0
             export OMP_NUM_THREADS=$(( SLURM_CPUS_PER_TASK > 1 ? SLURM_CPUS_PER_TASK - 1 : 1 ))
             ulimit -s unlimited
+        with_mpi: true
         use_double_quotes: false
 
     overlap:
@@ -589,18 +592,21 @@ codes:
 # Supporting files are installed only for selected computers/codes.
 setup_tasks:
     daint_directories:
+        installed_when: [/bin/sh, -ec, 'test -d "$1/bin" && test -d "$1/src"', sh, '/users/{cscsuser}']
         computer_preparation: true
         computer: daint.alps
         commands:
             - type: ssh
               command: mkdir -p /users/{cscsuser}/bin && mkdir -p /users/{cscsuser}/src
     daint_mps_wrapper:
-        legacy_only: true
+        installed_when: [/bin/sh, -ec, 'test -f "$HOME/bin/mps-wrapper.sh" && test -x "$HOME/bin/mps-wrapper.sh"']
+        computer_preparation: true
         computer: daint.alps
         commands:
-            - type: scp
-              command: scp {config_files}/mps-wrapper.sh {remotehost1}:/users/{cscsuser}/bin/
+            - type: local
+              arguments: [bash, '{config_files}/scripts/ensure-daint-launcher.sh', '{remotehost1}']
     cp2k_data:
+        installed_tree: {source: '{config_files}/cp2k', destination: '/users/{cscsuser}/src/cp2k'}
         computer: daint.alps
         codes:
             - cp2k
