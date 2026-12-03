@@ -1,4 +1,4 @@
-"""Install a user-supplied licensed Linux ARM64 ORCA archive and verify its MPI.
+"""Install a user-supplied licensed native Linux ORCA archive and verify its MPI.
 
 The program archive is never downloaded or redistributed by this repository.
 Default mode only validates the supplied archive and prints a plan. The caller
@@ -24,6 +24,9 @@ installer = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(installer)
 
 
+ELF_MACHINES = {"aarch64": 183, "x86_64": 62}
+
+
 def validate_binary(path):
     if not os.access(path, os.X_OK):
         installer.fail("The supplied ORCA program is not executable.")
@@ -33,22 +36,26 @@ def validate_binary(path):
         header[:4] != b"\x7fELF"
         or len(header) < 20
         or header[4:6] != bytes([2, 1])
-        or int.from_bytes(header[18:20], "little") != 183
+        or int.from_bytes(header[18:20], "little")
+        != ELF_MACHINES.get(installer.platform.machine())
     ):
-        installer.fail("The supplied ORCA executable is not native Linux ARM64.")
+        installer.fail(
+            f"The supplied ORCA executable is not native Linux {installer.platform.machine()}."
+        )
 
 
 def install(archive, expected_sha256, prefix, mpi_prefix, execute=False):
-    prefix, mpi_prefix = installer.guarded_path(prefix), installer.guarded_path(
-        mpi_prefix
+    prefix, mpi_prefix = (
+        installer.guarded_path(prefix),
+        installer.guarded_path(mpi_prefix),
     )
     if not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
         installer.fail("Supply the vendor archive's full SHA-256.")
     if (
         installer.platform.system() != "Linux"
-        or installer.platform.machine() != "aarch64"
+        or installer.platform.machine() not in ELF_MACHINES
     ):
-        installer.fail("This ORCA recipe requires native Linux ARM64.")
+        installer.fail("This ORCA recipe requires native Linux aarch64 or x86_64.")
     marker = prefix / "empa-orca-runtime.json"
     result = {
         "status": "PLAN_ONLY",
@@ -79,7 +86,9 @@ def install(archive, expected_sha256, prefix, mpi_prefix, execute=False):
         return previous
     archive = Path(archive).expanduser()
     if not archive.is_file():
-        installer.fail("Supply your licensed ORCA 6.1.1 Linux ARM64 archive first.")
+        installer.fail(
+            "Supply your licensed ORCA 6.1.1 archive for this Linux container first."
+        )
     if installer.checksum(archive) != expected_sha256:
         installer.fail("Licensed archive SHA-256 differs from the reviewed selection.")
     if not execute:
@@ -91,7 +100,9 @@ def install(archive, expected_sha256, prefix, mpi_prefix, execute=False):
     prefix.parent.mkdir(parents=True, exist_ok=True)
     env = installer.isolated_environment(prefix)
     env["PATH"] = str(mpi_prefix / "bin") + os.pathsep + env.get("PATH", "")
-    env["LD_LIBRARY_PATH"] = str(mpi_prefix / "lib") + os.pathsep + str(prefix)
+    env["LD_LIBRARY_PATH"] = os.pathsep.join(
+        map(str, (mpi_prefix / "lib", prefix / "lib", prefix))
+    )
     env["OMPI_MCA_osc_sm_backing_directory"] = str(prefix.parent)
     log = prefix.parent / f".{prefix.name}-installation.log"
     result["status"] = "INSTALLING"
@@ -138,12 +149,12 @@ def install(archive, expected_sha256, prefix, mpi_prefix, execute=False):
                     "ORCA resolved an MPI library outside the selected runtime."
                 )
         probe = Path(__file__).with_name("check_orca_mpi.c")
-        compiler = mpi_prefix / "bin/aarch64-conda-linux-gnu-cc"
+        compiler = mpi_prefix / f"bin/{installer.platform.machine()}-conda-linux-gnu-cc"
         env["OMPI_CC"] = str(compiler)
         target = subprocess.check_output(
             [str(compiler), "-dumpmachine"], env=env, text=True
         )
-        if not target.startswith("aarch64"):
+        if not target.startswith(installer.platform.machine() + "-"):
             installer.fail(
                 "The MPI numeric-type probe compiler targets another architecture."
             )

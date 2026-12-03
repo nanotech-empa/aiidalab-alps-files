@@ -1,4 +1,4 @@
-"""Install one reviewed Linux ARM64 runtime, never the active app environment.
+"""Install one reviewed native Linux runtime, never the active app environment.
 
 Recipes and complete artifact identities live beside this script in Git. The
 default is a plan; --execute claims a new prefix. Existing or interrupted
@@ -18,6 +18,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 import venv
 from datetime import datetime, timezone
@@ -44,7 +45,9 @@ def installed_files(prefix):
         if not path.is_file() or "__pycache__" in path.parts or path.suffix == ".pyc":
             continue
         relative = path.relative_to(prefix).as_posix()
-        if relative == "empa-runtime.json":
+        if relative == "empa-runtime.json" or relative.startswith(
+            "var/cache/fontconfig/"
+        ):
             continue
         stat = path.stat()
         key = (stat.st_dev, stat.st_ino)
@@ -246,8 +249,17 @@ def artifact(spec, directory):
         with tempfile.NamedTemporaryFile(dir=directory, delete=False) as stream:
             temporary = Path(stream.name)
             try:
-                with urllib.request.urlopen(url, timeout=60) as response:
-                    shutil.copyfileobj(response, stream)
+                for attempt in range(1, 4):
+                    try:
+                        with urllib.request.urlopen(url, timeout=60) as response:
+                            shutil.copyfileobj(response, stream)
+                        break
+                    except (TimeoutError, urllib.error.URLError) as error:
+                        if attempt == 3 or not isinstance(getattr(error, "reason", error), TimeoutError):
+                            raise
+                        print(f"Download timed out for {filename}. Retrying ({attempt + 1}/3).", flush=True)
+                        stream.seek(0)
+                        stream.truncate()
                 stream.flush()
                 if checksum(temporary) != digest:
                     fail("Downloaded artifact SHA-256 differs from the recipe.")
@@ -382,8 +394,24 @@ def install(recipe_path, prefix, execute=False):
         ):
             fail("Existing runtime has a different or incomplete recipe.")
         if execute:
-            if installed_files(prefix) != receipt.get("verified_files"):
-                fail("Installed runtime file changed, is missing or is unexpected.")
+            current = installed_files(prefix)
+            saved = receipt["verified_files"]
+            # Older receipts can include fontconfig caches created while installing.
+            saved = {
+                key: value
+                for key, value in saved.items()
+                if not key.startswith("var/cache/fontconfig/")
+            }
+            if current != saved:
+                changed = sorted(
+                    path
+                    for path in current.keys() | saved.keys()
+                    if current.get(path) != saved.get(path)
+                )
+                fail(
+                    "Installed runtime file changed, is missing or is unexpected: "
+                    + ", ".join(changed[:12])
+                )
             verify(prefix, recipe, env, log)
         return {
             "status": "MATCHING_EXISTING_RUNTIME",

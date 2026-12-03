@@ -7,6 +7,7 @@ installation, AiiDA import or scientific execution is performed here.
 import argparse
 import ast
 import hashlib
+from importlib import metadata
 import json
 import os
 import re
@@ -83,6 +84,57 @@ def check_checkout(checkout):
             fail("Use a clean reviewed PythTB app checkout.")
 
 
+def build_wheel(project, destination, epoch, *, allow_build_dependencies=False):
+    """Use local packaging tools, or an isolated build backend on a fresh localhost."""
+    import sys
+
+    env = os.environ.copy()
+    for key in (
+        "PYTHONPATH",
+        "PYTHONHOME",
+        "PIP_CONSTRAINT",
+        "PIP_TARGET",
+        "PIP_PREFIX",
+    ):
+        env.pop(key, None)
+    env.update(
+        PIP_USER="0",
+        AIIDA_PATH=str(project.parent / "aiida-state"),
+        SOURCE_DATE_EPOCH=epoch,
+    )
+    build_options = ["--no-index", "--no-build-isolation"]
+    if allow_build_dependencies:
+        try:
+            setuptools_major = int(metadata.version("setuptools").split(".", 1)[0])
+            metadata.version("wheel")
+        except metadata.PackageNotFoundError:
+            setuptools_major = 0
+        if setuptools_major < 68:
+            # pip installs the declared public build tools into a disposable environment.
+            build_options = []
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pip",
+            "wheel",
+            "--no-deps",
+            *build_options,
+            "--wheel-dir",
+            str(destination),
+            str(project),
+        ],
+        env=env,
+        check=True,
+    )
+    wheels = list(destination.glob("empa_pythtb_worker-*.whl"))
+    if len(wheels) != 1:
+        fail("Expected exactly one native worker wheel.")
+    wheel = wheels[0]
+    wheel.chmod(0o600)
+    return wheel
+
+
 def create(checkout, destination, expected_engine, expected_worker=None):
     checkout, destination = Path(checkout).resolve(), Path(destination).resolve()
     check_checkout(checkout)
@@ -112,7 +164,6 @@ def create(checkout, destination, expected_engine, expected_worker=None):
     destination.mkdir(parents=True, mode=0o700)
     # Build a disposable tracked snapshot; never leave build/egg-info in an app.
     import io
-    import sys
     import tarfile
     import tempfile
 
@@ -122,40 +173,7 @@ def create(checkout, destination, expected_engine, expected_worker=None):
         source.mkdir()
         with tarfile.open(fileobj=io.BytesIO(blob)) as archive:
             archive.extractall(source, filter="data")
-        env = os.environ.copy()
-        for key in (
-            "PYTHONPATH",
-            "PYTHONHOME",
-            "PIP_CONSTRAINT",
-            "PIP_TARGET",
-            "PIP_PREFIX",
-        ):
-            env.pop(key, None)
-        env.update(
-            PIP_USER="0",
-            AIIDA_PATH=str(Path(temporary) / "aiida-state"),
-            SOURCE_DATE_EPOCH=epoch,
-        )
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pip",
-                "wheel",
-                "--no-deps",
-                "--no-build-isolation",
-                "--wheel-dir",
-                str(destination),
-                str(source / "worker"),
-            ],
-            env=env,
-            check=True,
-        )
-    wheels = list(destination.glob("empa_pythtb_worker-*.whl"))
-    if len(wheels) != 1:
-        fail("Expected exactly one native worker wheel.")
-    wheel = wheels[0]
-    wheel.chmod(0o600)
+        wheel = build_wheel(source / "worker", destination, epoch)
     record = {
         "source_commit": head,
         "engine_sha256": engine,

@@ -1,27 +1,31 @@
 # Complete EMPA deployment matrix
 
-This is the selected setup/catalog scope, not an installation or scientific
-qualification receipt. Localhost is **Linux aarch64 inside Docker on Apple
-Silicon**, Tigu is Linux x86_64, and Daint is Linux aarch64/GH200. Use native
-artifacts and machine-matched MPI. Never infer exclusion from a missing recipe.
+Setup selects Codes from the installed GUI applications and property plugins, the
+chosen computer and account, and the architecture of the **target**. Localhost
+uses the architecture of the Linux container. Choosing a remote computer uses
+its own modules or uenvs even when the notebook runs on a different architecture.
 
-| Runtime | Mac Docker localhost | Tigu | Daint |
+| Runtime | Localhost Linux (ARM64 and Intel/AMD x86-64) | Tigu | Daint |
 | --- | --- | --- | --- |
-| QE 7.5 and QE postprocessing executables | Installed/registered by the official QE app; preserve and reuse | Shared module first, personal recipe otherwise | Existing `quantumespresso/v7.5:v3` uenv |
-| CP2K and its data | Native selected recipe | CP2K2026.2 **CPU-only psmp**, five same-version libraries rebuilt with native GCC9/glibc2.31 | Existing `cp2k/2026.2:v1` uenv |
-| SPM: STM/STS, overlap, sparse overlap, CP2K unfolding | Exact selected modern SPM source | Shared module with matching MPI | Shared uenv from the maintained modern SPM recipe |
-| QE-PP Python worker | Separate Python3.12 worker and `python@localhost` Code | Separate worker/module and Python Code on selected Tigu Computer | Shared Python worker uenv and Python Code |
-| BandUPpy/irrep | Dedicated worker; native `nanotech_empa.qe_banduppy` | Dedicated module/worker, same native plugin | Shared worker uenv, same native plugin |
-| Bader, Critic2, Wannier90, SKEAF and conversions | Install missing support programs; reuse verified existing ones | Support module | Existing suitable uenv or maintained shared support image |
-| Phonopy, PPAFM | Native selected runtime | Support module | Suitable existing/shared uenv |
-| CubeHandler/rendering | Native full graphics closure | Dedicated module | Modern shared headless rendering uenv |
-| ORCA, plot, 2json | User-supplied licensed archive and exact matching MPI | Existing licensed site distribution exposed through module | **Excluded** |
-| ORCA tools/Dyson | Selected modern helpers | Dedicated module | No ORCA runtime provisioned |
-| Block2/modern DMRG | Standard prefix and required metadata | Native module | Shared standard prefix/native runtime; application qualification pending |
-| Julia/ITensor/Model | Exact engine/Project/Manifest/depot and supported GUI bindings | Same frozen engine and native modules | Shared libraries/runtime; private engine remains access-controlled |
-| Modern quantum-energy/simulator worker | Explicit source-locked native task and manifest check | Matching native module/task | Public native uenv build and manifest check |
-| PythTB | Native worker and `empa_tb.calculate` | Same native driver and app-to-Slurm integration | **Excluded** |
-| Gaussian | **Excluded** | Existing licensed site distribution | **Excluded** |
+| Quantum ESPRESSO | Recognize Codes supplied by the official QE app | Shared module or personal recipe for `pw`, `pp`, `projwfc`, `dos`, `pw2wannier90` | QE 7.5 uenv for the same five plus `hp` |
+| CP2K and SPM | Native CP2K 2026.2 OpenMPI (conda-forge build 10), matching basis/potential data and SPM workers | CP2K CPU psmp and SPM modules with matching MPI | CP2K and native SPM uenvs |
+| QE-PP PythonJob and Critic2 | Managed Python worker and support runtime | Python worker and support modules | Worker and support uenvs |
+| BandUPpy, Wannier90, SKEAF, wan2skeaf | Native workers and converter | Modules | Worker, QE, support and conversion uenvs |
+| Bader, PPAFM, Phonopy | Native support runtime and separate Phonopy 3.5.1 worker | Modules | Support and Phonopy uenvs |
+| CubeHandler and ORCA rendering | Headless graphics runtime | Rendering module | Headless rendering uenv for Surfaces/Nanoribbons |
+| ORCA, orca_plot, orca_2json | Verified installation or authorized vendor download and matching OpenMPI | Licensed site module | Excluded |
+| ORCA tools and Dyson | Install or reuse verified native helpers | Module | Excluded |
+| Block2 and quantum-energy worker | Native recipes | Modules | Model and quantum uenvs |
+| Julia/ITensor | Native Julia with frozen engine, Project, Manifest and depot | Modules and frozen engine | Shared Julia and account-authorized engine |
+| PythTB | Native worker from installed app source | Native worker and Slurm integration | Excluded |
+| Gaussian | Excluded | Licensed site distribution when its app is installed | Excluded |
+
+With ORCA, Surfaces, Nanoribbons, QE, EMPA QE postprocessing, the QE-PP and
+vibroscopy plugins, Model and PythTB installed, Setup maps the same 26 Code
+keys on either local CPU, 31 on Tigu and 25 on Daint. Three local vendor Codes
+require an authorized ORCA source or a verified installation. ORCA tools and
+Dyson can be installed independently. The official QE app owns its local QE
+Codes separately. Each application selects only its own requirements.
 
 PythTB being a Python library does not limit execution to the notebook host.
 Installing its package on Tigu alone does not implement submission, result

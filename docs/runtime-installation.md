@@ -9,7 +9,7 @@ The app first inspects a selection. Apply runs only its selected tasks, verifies
 programs/dependencies, then registers Codes. It preserves unselected/custom
 resources and scientific data. Existing computer replacement is opt-in.
 
-## Personal Docker: Linux ARM64
+## Personal Docker on ARM64 and Intel/AMD x86-64
 
 `mac-localhost` registers AiiDA `localhost` with core.local/core.direct; it is
 Linux inside Docker, not macOS. No CSCS certificate or SSH is needed. Set local
@@ -20,7 +20,7 @@ first. The setup app diagnoses missing plugins rather than creating fake Codes.
 PythTB models, orbitals and Wannier use the same native `empa_tb.calculate`
 route on Localhost and Tigu; see the [deployment matrix](deployment-matrix.md).
 The local installer builds the worker from merged app source
-`902d3b00023f6d21a09c261cccc65bd72aaaff39`, reuses the locked ARM64 dependency
+`902d3b00023f6d21a09c261cccc65bd72aaaff39`, reuses the locked architecture-specific dependency
 artifacts and checks the full manifest before Code registration. Planning alone
 never fetches source, builds or installs the worker.
 
@@ -31,18 +31,19 @@ and records the chosen revision. Changed choices/revision require inspection aga
 
 | Family | Selected maintained recipe / installation |
 | --- | --- |
-| CP2K/SPM | cp2k-2026.2-linux-aarch64: complete official conda-forge closure, Python/MPI, basis/potential/D3 data, exact selected SPM source. |
+| CP2K/SPM | CP2K 2026.2 OpenMPI build 10: complete native conda-forge closure, Python/MPI, basis/potential/D3 data, exact selected SPM source. |
 | QE7.5 | Supplied and registered by the official QE app. EMPA setup preserves/reuses those Codes and does not run a second QE installer. |
 | QE-PP Python | Dedicated hashed Python3.12 wheel closure with cloudpickle, NumPy/SciPy, pymatgen and scikit-image; required PythonJob Code. |
-| BandUPpy | banduppy-1.0.0-cp312-aarch64: isolated venv and full hashed official wheel closure, separate from AiiDA. |
-| PythTB | pythtb-2.0.2-cp312-aarch64: source-matching native worker, locked official dependencies, model/postprocessing hashes and solve/orbital/wannier capability checks. |
-| Block2 | block2-0.5.4-cp312-aarch64: standard pip prefix, official native wheel and numerical dependencies, native import checks and nested Code metadata. |
-| Rendering | cube-render-linux-aarch64: official current PyVista/VTK/Mesa and selected CubeHandler source. CPU EGL/llvmpipe, one thread; no X server or copied old OSMesa path. |
+| BandUPpy | BandUPpy 1.0.0: isolated venv and full hashed official wheel closure, separate from AiiDA. |
+| PythTB | PythTB 2.0.2: source-matching native worker, locked official dependencies, model/postprocessing hashes and solve/orbital/wannier capability checks. |
+| Block2 | Block2 0.5.4: isolated runtime, official native wheel and numerical dependencies, native import checks and nested Code metadata. |
+| Rendering | Native rendering: official current PyVista/VTK/Mesa and selected CubeHandler source. CPU EGL/llvmpipe, one thread; no X server or copied old OSMesa path. |
 | Julia/Model | Official Julia1.12.6 artifact, then exact backend4f7f2f963bacb5e870fc118842004e31609c7c55 source and committed Project/Manifest in a private depot. |
-| ORCA | Your licensed ARM64 archive; source-built matching OpenMPI4.1.8 with native C/C++/Fortran and numeric-type probe. |
+| ORCA | Authorized native archive for ARM64 or x86-64, source-built matching OpenMPI4.1.8 with native C/C++/Fortran and numeric-type probe. |
 | Support | Official Bader1.0.5, Wannier904.0.3, SKEAF1.3.0; official Critic2 tag1.6 and PPAFM0.4.1 source builds with native compilers. |
 | Quantum energy | Source-locked modern quantum-energy/v1 SDK worker, native numerical/SDK imports and manifest identity. No hardware-provider calls or credentials. |
-| wan2skeaf | Official aiidaplugins/aiida-skeaf v0.2.1 converter source and licence with NumPy/SciPy; reuse the app-provided console command when already available. |
+| Phonopy | Phonopy 3.5.1 with native wheels in its own Python 3.12 environment, compatible with the AiiDA Phonopy 3.x integration. |
+| wan2skeaf | Official aiidaplugins/aiida-skeaf v0.2.1 converter source and licence with native NumPy/SciPy in a dedicated runtime. |
 
 ### Local QE codes provided by another app
 
@@ -94,6 +95,8 @@ silently. Each family has its own prefix and MPI/BLAS/graphics dependencies.
 Support tasks do not upgrade the main AiiDA interpreter. Source builds use the
 selected native compiler and retain logs; they do not start scientific jobs.
 
+Some x86-64 localhost plans reuse binary locks in `runtime-recipes/tigu/`. The local task installs them on localhost, in its own prefix. The local CP2K lock uses the conda-forge binaries for this architecture. Tigu retains its site-specific native rebuilds.
+
 ## Installation identity and retry
 
 New prefixes get a completed receipt only after checks pass. A reused matching
@@ -116,22 +119,35 @@ the supported fallback depot/config for fresh GUI kernels. It never updates an
 existing project, overwrites another depot binding or registers fictional model
 workers. Both local wrappers point at the same committed engine/depot as the GUI.
 
-Model and local/remote PythTB preparation also support ordinary non-editable pip installs.
-When no tracked source checkout backs the installed module, setup fetches the
-exact selected canonical commit into a temporary checkout, verifies it, and
-uses the same capsule/wheel maker. It never treats an unrelated ancestor Git
-repository as the package checkout or transfers GitHub credentials to compute
-nodes. The selected Model source is public; the PythTB source still requires
-authorized repository access. Existing real checkouts retain their clean-source
-and engine-content guards. No `pip install -e` workaround is required.
+On localhost, Setup builds the PythTB worker directly from eight verified modules in
+the installed PythTB frontend. A normal pip installation and an editable checkout
+supply the same inputs. Setup checks their combined SHA-256 before packaging
+and verifies the installed worker's engine, capabilities and postprocessing
+manifest. The private wheel stays inside the temporary build directory.
+
+For remote PythTB preparation and the Model source capsule, ordinary pip installs
+can require fetching the selected canonical commit into a temporary checkout.
+The Model source is public. Fetching the private PythTB source for a remote
+target requires authorized repository access on the setup host.
 
 ## Licensed ORCA and MPI
 
-Supply the licensed ORCA6.1.1 Linux ARM64 archive yourself. The catalog records
-SHA-256927c9f165ac6ec7547d543215a5d02c662c691c1659ba5bcd3d687817e8a6757
-for that exact distribution. Other releases/archives need an explicit catalog
-selection and validation, not relabelling as6.1.1. No licensed archive or secret
-is in this repository.
+With the ORCA app installed, select **Localhost**, then **Inspect updates** and
+**Apply updates**. On either Linux architecture, Setup installs `orca-tools`
+and `orca-dyson` with their Python dependencies, verifies the runtime and
+registers both AiiDA Codes. These app helpers require no ORCA Forum account.
+Repeated application checks and reuses the managed installation. If an older
+Code already occupies a required label, Inspect shows the conflict and offers
+to retire that registration while preserving its calculation history.
+
+Setup downloads the licensed ORCA 6.1.1 shared archive through the user's
+authorized channel. Linux ARM64 and x86-64 use different archives, installation
+prefixes and compiler toolchains. The x86-64 plan selects the generic build so
+that it does not require AVX2. The archive identities are pinned in
+`runtime-catalog.yml`. The SHA-256 of the x86-64 build is independently
+recorded in the [Nix-QChem packaging recipe](https://github.com/Nix-QChem/NixOS-QChem/blob/3b9c20ea4abb2dc8a924c942b5add74aef25f06f/pkgs/by-name/orca/package.nix).
+The repository contains the recipes and public artifact identities. Vendor
+access is available from the [official distribution channels](https://www.faccts.de/orca-6-1-1/).
 
 The selected task validates the archive before installing MPI. OpenMPI4.1.8 is
 built from its official hashed release source with native C/C++/Fortran, including

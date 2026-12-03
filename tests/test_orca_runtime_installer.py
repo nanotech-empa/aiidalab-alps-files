@@ -17,14 +17,14 @@ orca = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(orca)
 
 
-@pytest.fixture
-def archive(tmp_path, monkeypatch):
+@pytest.fixture(params=["aarch64", "x86_64"])
+def archive(tmp_path, monkeypatch, request):
     monkeypatch.setattr(orca.installer.platform, "system", lambda: "Linux")
-    monkeypatch.setattr(orca.installer.platform, "machine", lambda: "aarch64")
+    monkeypatch.setattr(orca.installer.platform, "machine", lambda: request.param)
     path = tmp_path / "synthetic-not-a-licensed-program.tar.gz"
     header = bytearray(20)
     header[:6] = b"\x7fELF\x02\x01"
-    header[18:20] = (183).to_bytes(2, "little")
+    header[18:20] = orca.ELF_MACHINES[request.param].to_bytes(2, "little")
     with tarfile.open(path, "w:gz") as output:
         for name in ("orca", "orca_plot", "orca_2json", "orca_startup_mpi"):
             entry = tarfile.TarInfo("orca_6_1_1_fixture/" + name)
@@ -75,7 +75,7 @@ def test_install_checks_matching_mpi_and_retains_original_archive(
         if str(args[0]).endswith("mpirun"):
             return "Open MPI4.1.8"
         if str(args[0]).endswith("-cc"):
-            return "aarch64-conda-linux-gnu"
+            return orca.installer.platform.machine() + "-conda-linux-gnu"
         return "libmpi.so => " + str(mpi / "lib/libmpi.so")
 
     def run(args, env, log):

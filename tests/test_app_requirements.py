@@ -1,5 +1,6 @@
 """The normal setup has a complete, explicit app-to-Code contract."""
 
+import json
 from pathlib import Path
 
 import yaml
@@ -102,3 +103,28 @@ def test_visible_native_installers_always_require_explicit_app_code_keys():
                 or task.get("computer_preparation")
                 or task.get("legacy_only")
             ), "A selected computer without apps must not install arbitrary runtimes"
+
+
+def test_linux_localhost_maps_every_app_code_to_a_native_installation():
+    data = catalog()
+    expected = {
+        key
+        for app in data["applications"].values()
+        for key in app["codes"]
+        if data["codes"][key]["computer"] == "mac-localhost"
+    }
+    intel = data["localhost_platforms"]["x86_64"]
+    assert set(intel["codes"]) == expected
+    managed = {
+        key
+        for task in data["setup_tasks"].values()
+        if task["computer"] == "mac-localhost"
+        for key in task.get("codes", [])
+    }
+    assert expected <= managed
+    for arch, overrides in (("aarch64", {}), ("x86_64", intel["variables"])):
+        config = {**data["variables"], **overrides}
+        for key, name in config.items():
+            if key.startswith("local_") and key.endswith("_recipe"):
+                recipe = ROOT / "runtime-recipes" / name
+                assert json.loads(recipe.read_text())["architecture"] == arch

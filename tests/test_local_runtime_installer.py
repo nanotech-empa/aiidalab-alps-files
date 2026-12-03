@@ -96,6 +96,21 @@ def test_download_sha_and_cache_are_checked(tmp_path, monkeypatch):
         installer.artifact(spec, tmp_path / "cache")
 
 
+def test_interrupted_download_restarts_only_the_current_artifact(tmp_path, monkeypatch):
+    data = b"reviewed artifact"
+    class Interrupted(io.BytesIO):
+        def read(self, size=-1):
+            if self.tell():
+                raise TimeoutError("interrupted")
+            return super().read(size)
+
+    streams = iter([Interrupted(b"partial"), io.BytesIO(data)])
+    monkeypatch.setattr(installer.urllib.request, "urlopen", lambda *a, **kw: next(streams))
+    spec = {"url": "https://example.org/a.whl", "sha256": hashlib.sha256(data).hexdigest()}
+    assert installer.artifact(spec, tmp_path).read_bytes() == data
+    assert installer.artifact(spec, tmp_path).read_bytes() == data
+
+
 def test_bad_download_is_never_promoted(tmp_path, monkeypatch):
     monkeypatch.setattr(
         installer.urllib.request, "urlopen", lambda *a, **kw: io.BytesIO(b"bad")
@@ -137,6 +152,10 @@ def test_standard_prefix_and_scoped_environment(recipe, tmp_path, monkeypatch):
         json.loads((prefix / "empa-runtime.json").read_text())["status"]
         == "INSTALLED_AND_CHECKED"
     )
+    font_cache = prefix / "var/cache/fontconfig/render.cache-8"
+    font_cache.parent.mkdir(parents=True)
+    font_cache.write_bytes(b"generated during first render")
+    installer.install(path, prefix, True)
     (prefix / "bin/worker").write_text("changed")
     with pytest.raises(ValueError, match="file changed"):
         installer.install(path, prefix, True)
@@ -293,7 +312,10 @@ def test_all_versioned_artifacts_have_hashes_and_expected_owners():
     root = Path(__file__).parents[1] / "runtime-recipes"
     for path in root.glob("*.json"):
         data = json.loads(path.read_text())
-        assert data["schema"] == 1 and data["architecture"] == "aarch64"
+        expected_arch = (
+            "x86_64" if path.name.endswith("-linux-x86_64.json") else "aarch64"
+        )
+        assert data["schema"] == 1 and data["architecture"] == expected_arch
         assert data["artifacts"]
         assert len({x["url"] for x in data["artifacts"]}) == len(data["artifacts"])
         for spec in data["artifacts"]:
