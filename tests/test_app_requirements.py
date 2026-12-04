@@ -66,6 +66,23 @@ def test_machine_exclusions_and_official_qe_ownership_are_explicit():
     assert data["applications"]["gaussian"]["codes"] == ["tigu_module_gaussian"]
 
 
+def test_nanoribbons_selects_its_three_daint_qe_programs():
+    data = catalog()
+    keys = data["applications"]["nanoribbons"]["codes"]
+    qe_codes = {
+        key: data["codes"][key]
+        for key in keys
+        if data["codes"][key]["computer"] == "daint.alps"
+        and data["codes"][key]["default_calc_job_plugin"].startswith("quantumespresso.")
+    }
+    assert qe_codes.keys() == {"pw", "pp", "projwfc"}
+    assert qe_codes.keys() <= set(data["applications"]["qe"]["codes"])
+    for key, code in qe_codes.items():
+        assert code["default_calc_job_plugin"] == f"quantumespresso.{key}"
+        assert code["filepath_executable"] == f"/user-environment/env/default/bin/{key}.x"
+        assert "#SBATCH --uenv={qe_uenv}" in code["prepend_text"].splitlines()
+
+
 def test_qe_properties_keep_pythonjob_and_require_the_host():
     data = catalog()
     for key in ["qe_pp", "qe_vibroscopy"]:
