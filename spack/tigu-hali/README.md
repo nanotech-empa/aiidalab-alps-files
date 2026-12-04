@@ -1,8 +1,8 @@
 # Quantum ESPRESSO 7.5 on Tigu and Hali
 
 This is the first Spack environment for Sasha's shared x86-64 software server.
-It builds the Quantum ESPRESSO distribution with MPI. Its six executables used
-by AiiDAlab come from one prefix. The build recipe and its dependencies are
+It builds the Quantum ESPRESSO distribution with MPI. The QE executables used
+by the apps come from one prefix. The build recipe and its dependencies are
 selected from the pinned Spack package repository in `spack.yaml`. The
 environment uses Spack-generated Tcl modules readable by Lmod.
 
@@ -40,7 +40,7 @@ if [[ ! -e "$SPACK_ROOT" ]]; then
 fi
 test "$(git -C "$SPACK_ROOT" rev-parse HEAD)" = 3e19345b6e12f5ff1b874f4059622fc6a1fd804a
 mkdir -- "$EMPA_ENV"
-cp "$kit"/{spack.yaml,check-host.py,si.scf.in,verify-qe.sh} "$EMPA_ENV/"
+cp "$kit"/{spack.yaml,check-host.py,si.scf.in,verify-qe.sh,verify-qe-prefix.py,qe-7.5-programs.tsv} "$EMPA_ENV/"
 git rev-parse HEAD > "$EMPA_ENV/catalog-revision.txt"
 ```
 
@@ -63,6 +63,7 @@ spack_cmd=("$SPACK_ROOT/bin/spack" -e "$EMPA_ENV")
 "${spack_cmd[@]}" module tcl find quantum-espresso@7.5 > qe-module.txt
 "${spack_cmd[@]}" location -i quantum-espresso@7.5 > qe-prefix.txt
 "${spack_cmd[@]}" location -i openmpi@5.0.10 > qe-mpi-prefix.txt
+python3 verify-qe-prefix.py "$(cat qe-prefix.txt)" > build-distribution.tsv
 curl --fail --location --output Si.pz-vbc.UPF \
   https://raw.githubusercontent.com/wannier-developers/wannier90/3738c0cc953e177a495ea5001ff0f098097712fc/pseudo/Si.pz-vbc.UPF
 echo '6ab22ac0f3309ea597fc4a0c634d11b9c81e1c3a99d9d504eebee2b79a5d699b  Si.pz-vbc.UPF' | sha256sum -c -
@@ -88,11 +89,39 @@ bash "$EMPA_ENV/verify-qe.sh" "$SITE" \
   "$EMPA_ENV/Si.pz-vbc.UPF" "$PWD/qe-$SITE-$(date +%Y%m%d-%H%M%S)"
 ```
 
-The test checks CPU and libc, module resolution for six executables, dynamic
-libraries, and agreement between the MPI launcher and the MPI used by PW.
-It then runs a two-rank Si SCF and checks its version, rank count, convergence
-and completion. The other five executables receive path and linkage checks.
+The build and host checks read the installed Spack spec and verify 103
+executable ELF files directly in the QE prefix. A missing file or a symlink
+outside that prefix fails the check even if another module supplies the name.
+On each execution host the test also checks CPU and libc, module lookup and
+library resolution for the 15 AiiDAlab-QE programs, and the MPI launcher and
+library used by PW. It runs a two-rank Si SCF and checks version, rank count,
+convergence and completion.
 Hali needs its own passing receipt to qualify even if it mounts the same files.
+
+### Which executables are covered
+
+The [inventory](qe-7.5-programs.tsv) identifies each binary by its upstream
+CMake directory. It covers the QE-owned executable installation targets in the
+default CPU build, including PHonon, EPW, HP, NEB, XSpectra and PP. The final
+column records the calculation plugin for each of the 15 names in AiiDAlab-QE's
+setup. The remaining utilities are available from the same installation.
+[QE 7.5 source](https://github.com/QEF/q-e/tree/770a0b2d12928a67048e2f3da8d10d057e52179e)
+and [AiiDAlab-QE code list](https://github.com/aiidalab/aiidalab-qe/blob/f811125c5ad405ca46e62bed8cbde92a81567f6a/src/aiidalab_qe/setup/codes.py).
+
+| Consumer | QE executables it uses |
+| --- | --- |
+| Nanoribbons | pw.x, pp.x, projwfc.x |
+| Built-in bands and PDOS | pw.x, projwfc.x, dos.x |
+| QE postprocessing property / Bader | pp.x for postprocessing; Bader also uses pw.x |
+| QE Wannier functions | pw.x, projwfc.x, pw2wannier90.x |
+| EMPA QE postprocessing | pw.x, pp.x, projwfc.x, dos.x, pw2wannier90.x in its catalog selection |
+| Vibrational spectroscopy | pw.x; the app also uses its Phonopy worker |
+| X-ray absorption | pw.x, xspectra.x (AiiDA entry point `xspec.xspectra`) |
+
+The standalone Wannier90 executable used by the Wannier plugin has its own
+version requirement. Phonopy, Bader, Critic2 and the Python workers also have
+separate providers. The presence of QE's interface binary `pw2wannier90.x`
+does not establish the standalone Wannier90 version.
 
 ## Tigu site software and AiiDA handover
 
@@ -112,10 +141,11 @@ the executable paths on Tigu, updates the Tigu entries in the Setup catalog,
 and verifies a representative AiiDA job. The catalog's published Tigu
 providers stay in use until the new shared provider passes this check.
 
-During that registration, verify Nanoribbons on Tigu by selecting it alone:
-its QE requirements are `pw.x`, `pp.x` and `projwfc.x`. The current Tigu
-catalog lists the corresponding Code keys under QE and omits them from
-Nanoribbons. Reuse the three keys once the shared paths have been verified.
+Nanoribbons already references the same three Tigu Code keys as AiiDAlab-QE.
+The existing Tigu provider registers five QE Codes (pw, pp, projwfc, dos and
+pw2wannier90). The inventory gives the plugin identifiers for extending that
+provider after shared-prefix acceptance. Reuse each Code for all consumers;
+preserve older provenance-linked Codes when changing the executable provider.
 
 Further Spack recipes are qualified one family at a time. The existing
 [versioned Tigu runtime recipes](../../runtime-recipes/tigu/) and

@@ -80,6 +80,26 @@ def test_qe_properties_keep_pythonjob_and_require_the_host():
             )
 
 
+def test_tigu_nanoribbons_reuses_the_qe_registrations():
+    data = catalog()
+    keys = data["applications"]["nanoribbons"]["codes"]
+    shared = {
+        k for k in keys
+        if data["codes"][k]["computer"] == "tigu-modules"
+        and data["codes"][k]["default_calc_job_plugin"].startswith("quantumespresso.")
+    }
+    assert shared == {"tigu_module_qe_" + name for name in ("pw", "pp", "projwfc")}
+    assert shared <= set(data["applications"]["qe"]["codes"])
+    for key in shared:
+        code = data["codes"][key]
+        same_executable = [
+            k for k, other in data["codes"].items()
+            if other["computer"] == code["computer"]
+            and other["filepath_executable"] == code["filepath_executable"]
+        ]
+        assert same_executable == [key]
+
+
 def test_user_settings_do_not_expose_runtime_paths():
     data = catalog()
     visible = {

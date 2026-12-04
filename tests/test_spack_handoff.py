@@ -1,6 +1,9 @@
 """Contract of the first shared Spack environment and its native host checks."""
 
+import json
 import runpy
+import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -8,6 +11,7 @@ import yaml  # type: ignore[import-untyped]
 
 KIT = Path(__file__).resolve().parents[1] / "spack" / "tigu-hali"
 check_host = runpy.run_path(str(KIT / "check-host.py"))["check_host"]
+inspect_prefix = runpy.run_path(str(KIT / "verify-qe-prefix.py"))["inspect_prefix"]
 
 # Linux flags on an x86-64-v3 host, with no AVX-512 or Intel vendor requirement.
 FLAGS = (
@@ -53,3 +57,47 @@ def test_qe_has_one_versioned_provider_and_shared_modules():
     assert env["concretizer"]["reuse"] is False
     assert env["config"]["install_tree"]["root"] == "$env/store"
     assert env["modules"]["default"]["roots"]["tcl"] == "$env/modulefiles"
+
+
+def test_qe_distribution_and_aiida_entry_points():
+    rows = [
+        line.split("\t")
+        for line in (KIT / "qe-7.5-programs.tsv").read_text().splitlines()
+        if line and not line.startswith("#")
+    ]
+    assert len({row[0] for row in rows}) == len(rows) == 103
+    codes = {exe: plugin for exe, _, plugin in rows if plugin != "-"}
+    names = (
+        "pw projwfc dos cp epw matdyn neb open_grid ph pp pw2gw pw2wannier90 q2r hp"
+    ).split()
+    assert codes == {
+        **{f"{name}.x": f"quantumespresso.{name}" for name in names},
+        "xspectra.x": "xspec.xspectra",
+    }
+
+
+def test_prefix_check_ignores_old_modules(tmp_path, monkeypatch):
+    prefix = tmp_path / "qe"
+    binary = prefix / "bin/pw.x"
+    binary.parent.mkdir(parents=True)
+    old_module = tmp_path / "previous/bin"
+    old_module.mkdir(parents=True)
+    shutil.copy2(sys.executable, old_module / "pw.x")
+    monkeypatch.setenv("PATH", str(old_module))
+    manifest = tmp_path / "programs.tsv"
+    manifest.write_text("pw.x\tPW\tquantumespresso.pw\n")
+    with pytest.raises(FileNotFoundError, match="spec.json"):
+        inspect_prefix(prefix, manifest)
+    (prefix / ".spack").mkdir()
+    spec = {"spec": {"nodes": [{"name": "quantum-espresso", "version": "7.5"}]}}
+    (prefix / ".spack/spec.json").write_text(json.dumps(spec))
+    with pytest.raises(ValueError, match="pw.x"):
+        inspect_prefix(prefix, manifest)
+    binary.symlink_to(old_module / "pw.x")
+    with pytest.raises(ValueError, match="outside the QE prefix"):
+        inspect_prefix(prefix, manifest)
+    binary.unlink()
+    shutil.copy2(old_module / "pw.x", binary)
+    assert inspect_prefix(prefix, manifest) == [
+        ("pw.x", "quantumespresso.pw", str(binary))
+    ]

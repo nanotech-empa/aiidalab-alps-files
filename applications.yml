@@ -92,6 +92,9 @@ applications:
         - tigu_module_sparse_overlap
         - tigu_module_cp2k_unfolding
         - tigu_module_cubehandler
+        - tigu_module_qe_pw
+        - tigu_module_qe_pp
+        - tigu_module_qe_projwfc
     qe:
         title: Quantum ESPRESSO
         kind: app
