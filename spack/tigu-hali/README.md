@@ -1,7 +1,10 @@
-# Quantum ESPRESSO 7.5 on Tigu and Hali
+# Shared scientific software for Tigu and Hali
 
 This is the first Spack environment for Sasha's shared x86-64 software server.
-It builds the Quantum ESPRESSO distribution with MPI. The QE executables used
+The default installation builds the Quantum ESPRESSO distribution with MPI.
+The optional quantum-energy package supplies the ORCA app's CPU Qiskit simulator
+and classical energy solvers. See [quantum worker installation](#quantum-energy-on-the-shared-server)
+and the [provider and validation inventory](../../docs/cluster-providers.md). The QE executables used
 by the apps come from one prefix. The build recipe and its dependencies are
 selected from the pinned Spack package repository in `spack.yaml`. The
 environment uses Spack-generated Tcl modules readable by Lmod.
@@ -41,6 +44,8 @@ fi
 test "$(git -C "$SPACK_ROOT" rev-parse HEAD)" = 3e19345b6e12f5ff1b874f4059622fc6a1fd804a
 mkdir -- "$EMPA_ENV"
 cp "$kit"/{spack.yaml,check-host.py,si.scf.in,verify-qe.sh,verify-qe-prefix.py,qe-7.5-programs.tsv} "$EMPA_ENV/"
+cp -R "$kit/spack_repo" "$EMPA_ENV/"
+cp "$kit/verify-quantum-energy.py" "$EMPA_ENV/"
 git rev-parse HEAD > "$EMPA_ENV/catalog-revision.txt"
 ```
 
@@ -122,6 +127,52 @@ The standalone Wannier90 executable used by the Wannier plugin has its own
 version requirement. Phonopy, Bader, Critic2 and the Python workers also have
 separate providers. The presence of QE's interface binary `pw2wannier90.x`
 does not establish the standalone Wannier90 version.
+
+## Quantum-energy on the shared server
+
+In a new versioned environment prepared above, Sasha can add the worker before
+the first concretization. The optional package wraps the pinned Tigu runtime
+recipe from catalog v2026.12.0. Spack supplies Python 3.12. The installer
+fetches 42 wheels and one ORCA quantum-tools source archive, checks the SHA-256
+of each, and installs them in an isolated runtime. Allow HTTPS to the catalog,
+GitHub codeload and the Python package file host on the build server. Use a
+physical shared directory at its final absolute path. The scheduler and user
+accounts only need read and execute access to the installed software.
+
+```bash
+cd -- "${EMPA_ENV:?}"
+export SPACK_USER_CONFIG_PATH="$EMPA_ENV/build-config"
+spack_cmd=("$SPACK_ROOT/bin/spack" -e "$EMPA_ENV")
+"${spack_cmd[@]}" add empa.quantum-energy@=2026.12.0
+"${spack_cmd[@]}" concretize
+"${spack_cmd[@]}" install --use-buildcache=never
+"${spack_cmd[@]}" module tcl refresh --yes-to-all
+"${spack_cmd[@]}" module tcl find empa.quantum-energy > quantum-module.txt
+"${spack_cmd[@]}" location -i empa.quantum-energy > quantum-prefix.txt
+```
+
+Sasha runs the following inside a one-CPU compute allocation on Tigu. Repeat
+in a separate allocation or normal execution session on Hali after its host
+and mount checks. Use a regular account and keep a separate JSON receipt for
+each host. Start a fresh module shell with the agreed site initialization.
+
+```bash
+cd -- "${EMPA_ENV:?}"
+module use "$EMPA_ENV/modulefiles"
+module load "$(cat quantum-module.txt)"
+prefix=$(cat quantum-prefix.txt)
+test "$(readlink -f "$(command -v quantum-energy)")" = "$(readlink -f "$prefix/bin/quantum-energy")"
+python3 verify-quantum-energy.py "$prefix" > "quantum-$(hostname -s).json"
+```
+
+The check generates four qubits from a synthetic FCIDUMP. In the polarized
+sector, all 100 ideal measurements must be `0011` and both solvers must return
+−1.25 Ha. In the paired sector it checks 100 counts of `0101`, a sampled
+energy of −1.75 Ha and an exact full energy of −1.78851648071345 Ha. It uses the executable under the supplied prefix for every stage.
+Return the module, prefix, lockfile and receipts. The AiiDA maintainer then
+registers the verified Tigu worker using its real manifest and tests the
+ORCA app's worker selector with a normal account. Existing user registrations
+and the shared installation have different executable paths.
 
 ## Tigu site software and AiiDA handover
 

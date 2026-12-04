@@ -101,3 +101,20 @@ def test_prefix_check_ignores_old_modules(tmp_path, monkeypatch):
     assert inspect_prefix(prefix, manifest) == [
         ("pw.x", "quantumespresso.pw", str(binary))
     ]
+
+
+def test_quantum_provider_uses_catalog_lock_and_exposes_one_worker():
+    import hashlib
+
+    env = yaml.safe_load((KIT / "spack.yaml").read_text())["spack"]
+    assert env["repos"]["empa"] == "$env/spack_repo/empa"
+    assert env["modules"]["default"]["tcl"]["quantum-energy"]["autoload"] == "none"
+    lock = KIT.parents[1] / "runtime-recipes/tigu/quantum.json"
+    assert hashlib.sha256(lock.read_bytes()).hexdigest() == (
+        "e8c8ef1452ea4bd1f6f565c257ed9ef112244ded9061e25d1cc2c8cd9998c4ea"
+    )
+    recipe = json.loads(lock.read_text())
+    assert recipe["architecture"] == "x86_64" and recipe["python"] == [3, 12]
+    assert set(recipe["executables"]) == {"bin/python", "bin/quantum-energy"}
+    worker_sha = runpy.run_path(str(KIT / "verify-quantum-energy.py"))["SOURCE_SHA"]
+    assert any(worker_sha in arg for check in recipe["checks"] for arg in check)

@@ -1,5 +1,8 @@
 # Complete EMPA deployment matrix
 
+See the [cluster qualification record](cluster-providers.md) for compute tests,
+new-user visibility and the shared Tigu/Hali Spack handover.
+
 Setup selects Codes from the installed GUI applications and property plugins, the
 chosen computer and account, and the architecture of the **target**. Localhost
 uses the architecture of the Linux container. Choosing a remote computer uses

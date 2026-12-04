@@ -4,6 +4,7 @@ spack:
         - quantum-espresso@=7.5+mpi build_system=cmake ^openmpi@=5.0.10
     view: false
     repos:
+        empa: $env/spack_repo/empa
         builtin:
             git: https://github.com/spack/spack-packages.git
             commit: 3ebd010da9b44edbfd14adc1f08d2c1a129e3f6a
@@ -28,3 +29,5 @@ spack:
                 hash_length: 7
                 all:
                     autoload: direct
+                quantum-energy:
+                    autoload: none
