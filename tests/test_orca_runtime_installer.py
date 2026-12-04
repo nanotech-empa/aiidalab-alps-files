@@ -8,6 +8,7 @@ import tarfile
 from pathlib import Path
 
 import pytest
+import yaml
 
 SPEC = importlib.util.spec_from_file_location(
     "install_orca", Path(__file__).parents[1] / "scripts/install-orca-runtime.py"
@@ -15,6 +16,14 @@ SPEC = importlib.util.spec_from_file_location(
 assert SPEC is not None and SPEC.loader is not None
 orca = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(orca)
+
+
+def test_intel_faccts_archive_matches_vendor_listing():
+    catalog = yaml.safe_load((Path(__file__).parents[1] / "runtime-catalog.yml").read_text())
+    intel = catalog["localhost_platforms"]["x86_64"]["variables"]
+    assert intel["local_orca_faccts_archive_name"] == "orca_6_1_1_linux_x86-64_shared_openmpi418_nodmrg.tar.xz"
+    assert intel["local_orca_faccts_archive_sha256"] == "1ed957931a2562e49392d2a749ace05634eba50307d7da07f846f9bc0af7a9ad"
+    assert intel["local_orca_archive_sha256"] != intel["local_orca_faccts_archive_sha256"]
 
 
 @pytest.fixture(params=["aarch64", "x86_64"])

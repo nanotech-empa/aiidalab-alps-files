@@ -2708,6 +2708,9 @@ localhost_platforms:
             local_orca_mpi_recipe: openmpi-4.1.8-linux-x86_64.json
             local_orca_archive_name: orca_6_1_1_linux_x86-64_shared_openmpi418.tar.xz
             local_orca_archive_sha256: a0bc1d6d2c3c00620367bbc5dbf2b3a7018abc92d1ff65f06cec46f75350b9be
+            # The FACCTs customer portal lists a different Intel/AMD build than the Forum.
+            local_orca_faccts_archive_name: orca_6_1_1_linux_x86-64_shared_openmpi418_nodmrg.tar.xz
+            local_orca_faccts_archive_sha256: 1ed957931a2562e49392d2a749ace05634eba50307d7da07f846f9bc0af7a9ad
             local_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-868c0ef2-x86_64
             local_orca_helpers_recipe: orca-helpers-linux-x86_64.json
             previous_orca_helpers_prefix: /home/jovyan/opt/native-runtimes/orca-helpers-4d92f71-d16d2713-x86_64
