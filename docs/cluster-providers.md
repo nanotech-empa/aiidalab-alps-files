@@ -37,12 +37,15 @@ sectors. Fulqrum currently has its own AiiDA shell interface. Enabling it as
 a user-selectable ORCA solver would be a separate application change.
 
 The three older Edge jobs with the qiskit-statevector Code used the localhost
-computer alias. The December cluster test used the actual ORCA energy panel,
+computer alias. Their stored drivers used Qiskit StatevectorSampler. The
+December cluster test used the actual ORCA energy panel in a test notebook,
 a stored orbital export and a new four-qubit circuit. Both GUI selections
 used the same QPY. Tigu returned 100 counts of 0011 (Slurm 16078). Full and
 sampled Tigu solves agreed within 1e-10 Ha on that fully polarized sector.
-The original Daint submission exposed a scheduler directive ordering issue;
-see [the ORCA fix and run evidence](https://github.com/nanotech-empa/aiidalab-orca/pull/90).
+The original Daint submission exposed a scheduler directive ordering issue.
+With [the ORCA fix](https://github.com/nanotech-empa/aiidalab-orca/pull/90)
+the same QPY produced 100 counts of 0011 on Daint (Slurm 5533037).
+Both AiiDA parsers finished successfully and reported zero hardware jobs.
 The handover test uses
 synthetic integrals and needs no existing AiiDA profile or vendor credentials.
 
