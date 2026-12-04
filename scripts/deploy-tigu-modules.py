@@ -66,6 +66,7 @@ for _family in (
     "quantum",
     "conversion",
     "character",
+    "helpers",
     *SUPPORT_COMPONENTS,
 ):
     _build = hashlib.sha256((RECIPES / (_family + ".json")).read_bytes()).hexdigest()[
@@ -258,7 +259,7 @@ def module_text(family, prefix, root, mpi=None):
         "setenv EMPA_"
         + family.upper()
         + "_RECEIPT "
-        + tcl(root / "receipts" / (family + ".json")),
+        + tcl(receipt_file(root, family)),
     ]
     if family == "banduppy":
         lines.append("setenv MPLBACKEND Agg")
@@ -343,8 +344,14 @@ def share_completed(root, modules, receipts, group):
         )
 
 
+def receipt_file(root, family):
+    # Older tools and Dyson Codes keep their original module and receipt.
+    name = FAMILIES[family][0] if family == "helpers" else family
+    return root / "receipts" / (name + ".json")
+
+
 def verify_receipt(root, modules, family):
-    receipt_path = root / "receipts" / (family + ".json")
+    receipt_path = receipt_file(root, family)
     if not receipt_path.is_file() or receipt_path.is_symlink():
         fail("The requested family has no completed module receipt.")
     receipt = json.loads(receipt_path.read_text())
@@ -371,7 +378,7 @@ def verify_receipt(root, modules, family):
 
 def install_family(root, modules, family, module_init, site=None):
     if family in LICENSED:
-        if (root / "receipts" / (family + ".json")).exists():
+        if receipt_file(root, family).exists():
             return verify_receipt(root, modules, family)
         prefix = checked_path(site[family])
         names = ["orca", "orca_plot", "orca_2json"] if family == "orca" else ["g16"]
@@ -519,7 +526,7 @@ def publish_receipt(
     }
     receipts = root / "receipts"
     receipts.mkdir(exist_ok=True)
-    (receipts / (family + ".json")).write_text(json.dumps(receipt, indent=2) + "\n")
+    receipt_file(root, family).write_text(json.dumps(receipt, indent=2) + "\n")
     return receipt
 
 
@@ -564,7 +571,7 @@ def main():
     modules = checked_path(args.module_root or root / "modulefiles")
     if args.check_family or args.probe_family:
         family = args.check_family or args.probe_family
-        if args.probe_family and not (root / "receipts" / (family + ".json")).exists():
+        if args.probe_family and not receipt_file(root, family).exists():
             print(json.dumps({"status": "MISSING", "family": family}))
             return
         print(json.dumps(verify_receipt(root, modules, family), sort_keys=True))

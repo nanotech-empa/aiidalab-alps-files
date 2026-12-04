@@ -33,3 +33,21 @@ def test_character_is_an_independent_verified_provider():
     assert "aiidalab_orca_role" not in json.loads(other.read_text()).get(
         "code_extras", {}
     )
+
+
+def test_storage_has_the_app_compact_parser_and_a_new_module():
+    recipe = ROOT / "runtime-recipes/tigu/helpers.json"
+    storage = json.loads(recipe.read_text())
+    native = json.loads((ROOT / "runtime-recipes/orca-helpers-linux-x86_64.json").read_text())
+    assert storage["source_files"] == native["source_files"]
+    assert storage["artifacts"] == native["artifacts"]
+    assert {"periodictable", "orca-compact-parser"} <= {
+        item["name"] for item in storage["artifacts"]
+    }
+    assert set(storage["executables"]) == {"bin/orca-tools", "bin/orca-dyson"}
+    digest = hashlib.sha256(recipe.read_bytes()).hexdigest()
+    codes = yaml.safe_load((ROOT / "runtime-catalog.yml").read_text())["codes"]
+    for key in ("tigu_module_orca_tools", "tigu_module_orca_dyson"):
+        provider = codes[key]["runtime_provider"]
+        assert provider["recipe_sha256"] == digest
+        assert provider["module"].endswith(digest[:10])

@@ -61,7 +61,7 @@ variables:
     local_orca_archive_sha256: 927c9f165ac6ec7547d543215a5d02c662c691c1659ba5bcd3d687817e8a6757
     tigu_stack_root: /store/{tigu_empa_username}/opt/empa-stack-20261116
     tigu_module_root: '{tigu_stack_root}/modulefiles'
-    tigu_stack_source_id: b345b33a888e67e8ebfad619b145e954cea217fc1860d6115e703d1503fea128
+    tigu_stack_source_id: bccd3e620a61987853a353823ead4132ceefcc89f39cdc10de7fdc6902f44dce
     local_quantum_prefix: /home/jovyan/opt/native-runtimes/quantum-energy-4d92f718-aarch64
     daint_model_root: /users/{cscsuser}/opt/empa-native-20261116
     daint_model_prefix: '{daint_model_root}/model-4f7f2f963b'
@@ -898,9 +898,9 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: &old_support_checker {path: '{tigu_stack_root}/sources/1415300aaf699769cbffb1c08962b90c6169778df91bf97d79033246915f7d06/scripts/deploy-tigu-modules.py', sha256: c846723f3d86e210ce92864c079f7fa77044f4d2f907cd85a23f33ca80a4a6f6}
-            previous_checkers: &scoped_support_checkers [{path: '{tigu_stack_root}/sources/2be6aba43fe68ff72091470d0fe77f1fec7288177d5c64af884b3c31cc99e37e/scripts/deploy-tigu-modules.py', sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06}, {path: '{tigu_stack_root}/sources/9ed4fb58da70dc8b446b51e16bef3cfa07260078d598a7f5eed68835e372014b/scripts/deploy-tigu-modules.py', sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06}]
+            previous_checkers: &scoped_support_checkers [{path: '{tigu_stack_root}/sources/b345b33a888e67e8ebfad619b145e954cea217fc1860d6115e703d1503fea128/scripts/deploy-tigu-modules.py', sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38}, {path: '{tigu_stack_root}/sources/2be6aba43fe68ff72091470d0fe77f1fec7288177d5c64af884b3c31cc99e37e/scripts/deploy-tigu-modules.py', sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06}, {path: '{tigu_stack_root}/sources/9ed4fb58da70dc8b446b51e16bef3cfa07260078d598a7f5eed68835e372014b/scripts/deploy-tigu-modules.py', sha256: 2ab6e1a84a642480398a2267468488e3d417d67667330dc888f2d5220841dd06}]
     tigu_module_stm:
         default_calc_job_plugin: nanotech_empa.stm
         with_mpi: true
@@ -920,7 +920,7 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_overlap:
@@ -942,7 +942,7 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_sparse_overlap:
@@ -964,7 +964,7 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_cp2k_unfolding:
@@ -986,7 +986,7 @@ codes:
             module: empa/cp2k/2026.2-a0e486a-1ceef5cae7
             recipe_sha256: 1ceef5cae70cae6805b5ab5b97273cbee05ed580a990cfa3ba80f98af00e146c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_qe_pw:
@@ -1008,7 +1008,7 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_qe_pp:
@@ -1030,7 +1030,7 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_qe_projwfc:
@@ -1052,7 +1052,7 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_qe_dos:
@@ -1074,7 +1074,7 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_qe_pw2wannier90:
@@ -1096,7 +1096,7 @@ codes:
             module: empa/qe/7.5-eb8ef0b463
             recipe_sha256: eb8ef0b4638aaaee8009ffaebd60b0a5eed4ec7009e9507b75d97b9344de6a37
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_banduppy:
@@ -1118,7 +1118,7 @@ codes:
             module: empa/banduppy/1.0.0
             recipe_sha256: d7fbdbed8c06a59fbcf5fa92313aa00aa43bd7946c8b095a533ceff02d7008a4
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_block2:
@@ -1140,7 +1140,7 @@ codes:
             module: empa/block2/0.5.4-47d160a62a
             recipe_sha256: 47d160a62ae6a9e52a8728c6fececfa6e01633d95e82c97f60a256fd58fd6c90
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
             extras:
@@ -1166,7 +1166,7 @@ codes:
             module: empa/cubehandler/245db38-f65efc7eb9
             recipe_sha256: f65efc7eb9c800fb46b694928865ff738f8f41d6b3047170ac6fe0b8bb4e9490
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_orca_cube_render:
@@ -1188,7 +1188,7 @@ codes:
             module: empa/cubehandler/245db38-f65efc7eb9
             recipe_sha256: f65efc7eb9c800fb46b694928865ff738f8f41d6b3047170ac6fe0b8bb4e9490
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_itensor_gs:
@@ -1210,7 +1210,7 @@ codes:
             module: empa/itensor/0.4.3-4f7f2f96-offline
             recipe_sha256: f8851732cb6b2892c8597890d62c54ec7108d81164de5735067968899cd87dc7
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
             extras:
@@ -1236,7 +1236,7 @@ codes:
             module: empa/itensor/0.4.3-4f7f2f96-offline
             recipe_sha256: f8851732cb6b2892c8597890d62c54ec7108d81164de5735067968899cd87dc7
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
             extras:
@@ -1263,7 +1263,7 @@ codes:
             module: empa/bader/20261203-94a9544b82
             recipe_sha256: 94a9544b82c0d2b982e60878dd47689e14aa51e9a8bca288504256e880b303fa
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_wannier90:
@@ -1285,7 +1285,7 @@ codes:
             module: empa/wannier90/20261203-ef55d0546a
             recipe_sha256: ef55d0546a77db66a18b50bf46634fbf8788c5808a10e3e482c0327db66c73b7
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_skeaf:
@@ -1307,7 +1307,7 @@ codes:
             module: empa/skeaf/20261203-172439b068
             recipe_sha256: 172439b068bd7193e0ddb24cae6e8a0b7702c31325073364d26d3bd37adb7ed1
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_critic2:
@@ -1329,7 +1329,7 @@ codes:
             module: empa/critic2/20261203-a7b04fcf02
             recipe_sha256: a7b04fcf02c9ba573433c8af9c81df400d1b3fb824ae3e497648910942c111ba
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_ppafm:
@@ -1351,7 +1351,7 @@ codes:
             module: empa/ppafm/20261203-3096e475fc
             recipe_sha256: 3096e475fc00eba3f9564f5972d1aa2d75e47dfd027d9e9b93c4206cdbe7ab10
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_orca:
@@ -1373,7 +1373,7 @@ codes:
             module: empa/orca/6.1.1-mpi4.1.1
             recipe_sha256: 90eaad784d3946d44caf411a6bdaaa8c93bb3eeb9cc3329f269a91466c4ca46d
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_orca_plot:
@@ -1395,7 +1395,7 @@ codes:
             module: empa/orca/6.1.1-mpi4.1.1
             recipe_sha256: 90eaad784d3946d44caf411a6bdaaa8c93bb3eeb9cc3329f269a91466c4ca46d
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_orca_2json:
@@ -1417,7 +1417,7 @@ codes:
             module: empa/orca/6.1.1-mpi4.1.1
             recipe_sha256: 90eaad784d3946d44caf411a6bdaaa8c93bb3eeb9cc3329f269a91466c4ca46d
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_orca_tools:
@@ -1427,19 +1427,19 @@ codes:
         computer: tigu-modules
         label: orca-tools
         description: Versioned helpers module on Tigu
-        filepath_executable: '{tigu_stack_root}/orca-helpers-4d92f71/bin/orca-tools'
-        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/orca-helpers/4d92f71"
+        filepath_executable: '{tigu_stack_root}/orca-helpers-4d92f71-ad6c19e217/bin/orca-tools'
+        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/orca-helpers/4d92f71-ad6c19e217"
         append_text: ''
         runtime_provider:
             host: tigu
             family: helpers
             root: '{tigu_stack_root}'
             module_root: '{tigu_module_root}'
-            prefix: '{tigu_stack_root}/orca-helpers-4d92f71'
-            module: empa/orca-helpers/4d92f71
-            recipe_sha256: 1528318888a4faf960a1280981e95d057176b07002fac6347c881b7a240908ff
+            prefix: '{tigu_stack_root}/orca-helpers-4d92f71-ad6c19e217'
+            module: empa/orca-helpers/4d92f71-ad6c19e217
+            recipe_sha256: ad6c19e217c0ed11936c4127b78301036dd8b9871a97f78602ccde2d5dfb3297
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_orca_character:
@@ -1461,7 +1461,7 @@ codes:
             module: empa/orca-character/1-9c4b03ee92
             recipe_sha256: 9c4b03ee922273471e741c70df501c4cdf9042add700a298abe4f18dadece9a6
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             extras: {aiidalab_orca_role: orbital_character}
     tigu_module_orca_dyson:
         default_calc_job_plugin: empa_orca.dyson
@@ -1470,19 +1470,19 @@ codes:
         computer: tigu-modules
         label: orca-dyson
         description: Versioned helpers module on Tigu
-        filepath_executable: '{tigu_stack_root}/orca-helpers-4d92f71/bin/orca-dyson'
-        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/orca-helpers/4d92f71"
+        filepath_executable: '{tigu_stack_root}/orca-helpers-4d92f71-ad6c19e217/bin/orca-dyson'
+        prepend_text: "source /etc/profile.d/lmod.sh\nmodule use \"{tigu_module_root}\"\nmodule load empa/orca-helpers/4d92f71-ad6c19e217"
         append_text: ''
         runtime_provider:
             host: tigu
             family: helpers
             root: '{tigu_stack_root}'
             module_root: '{tigu_module_root}'
-            prefix: '{tigu_stack_root}/orca-helpers-4d92f71'
-            module: empa/orca-helpers/4d92f71
-            recipe_sha256: 1528318888a4faf960a1280981e95d057176b07002fac6347c881b7a240908ff
+            prefix: '{tigu_stack_root}/orca-helpers-4d92f71-ad6c19e217'
+            module: empa/orca-helpers/4d92f71-ad6c19e217
+            recipe_sha256: ad6c19e217c0ed11936c4127b78301036dd8b9871a97f78602ccde2d5dfb3297
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_gaussian:
@@ -1503,7 +1503,7 @@ codes:
             module: empa/gaussian/16
             recipe_sha256: 262ee6338e9ba59d871fdc3bded771d936c825913a121e111834034b8b5d93b1
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_module_pythonjob:
@@ -1525,7 +1525,7 @@ codes:
             module: empa/python/20261116-92064f5184
             recipe_sha256: 92064f5184c0b90a7b872943546952da70cbbf96a1338e48b7b2d4ead827b82a
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
         runtime_checks:
@@ -1554,7 +1554,7 @@ codes:
             module: empa/phonopy/20261203-899e65a84e
             recipe_sha256: 899e65a84e9cdd82a425931dec785ac37c0d9eafb0a79f8b4f3fe683fece68e9
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
     tigu_pythonjob:
@@ -1655,7 +1655,7 @@ codes:
             module: empa/pythtb/2.0.2-6a338b7425
             recipe_sha256: 6a338b742559ffb147a32c1c7d69f1dec92e177163602e9be3388b8137cf5391
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
             extras:
@@ -1684,7 +1684,7 @@ codes:
             module: empa/quantum/4d92f718-e8c8ef1452
             recipe_sha256: e8c8ef1452ea4bd1f6f565c257ed9ef112244ded9061e25d1cc2c8cd9998c4ea
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
             extras: {}
@@ -1828,7 +1828,7 @@ codes:
             module: empa/wan2skeaf/0.2.1-dc1192119d
             recipe_sha256: dc1192119d8cf8c0c62a0b26e4400c7f057a0e7b16bb540a4199741d33c86f7c
             checker: '{tigu_stack_root}/sources/{tigu_stack_source_id}/scripts/deploy-tigu-modules.py'
-            checker_sha256: a79d33cea2d76ce4960c05e27e2f9ee4b8419fc1356aa092b600739c709e3f38
+            checker_sha256: f6094299df3f371244e61425c76eb0e79871e2db16796b81c928e5d7d0d72a44
             previous_checker: *old_support_checker
             previous_checkers: *scoped_support_checkers
             extras:
