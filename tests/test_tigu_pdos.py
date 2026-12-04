@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-import yaml
+import yaml  # type: ignore[import-untyped]
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -24,9 +24,11 @@ def test_character_is_an_independent_verified_provider():
     assert provider["prefix"].endswith(sha[:10])
     assert code["filepath_executable"] == provider["prefix"] + "/bin/orca-character"
     data = json.loads(recipe.read_text())
-    assert provider["extras"] == data["code_extras"] == {
-        "aiidalab_orca_role": "orbital_character"
-    }
+    assert (
+        provider["extras"]
+        == data["code_extras"]
+        == {"aiidalab_orca_role": "orbital_character"}
+    )
     assert data["executables"] == ["bin/orca-character"]
     assert [wheel["name"] for wheel in data["artifacts"]] == ["numpy"]
     other = ROOT / "runtime-recipes/tigu/helpers.json"
@@ -38,7 +40,9 @@ def test_character_is_an_independent_verified_provider():
 def test_storage_has_the_app_compact_parser_and_a_new_module():
     recipe = ROOT / "runtime-recipes/tigu/helpers.json"
     storage = json.loads(recipe.read_text())
-    native = json.loads((ROOT / "runtime-recipes/orca-helpers-linux-x86_64.json").read_text())
+    native = json.loads(
+        (ROOT / "runtime-recipes/orca-helpers-linux-x86_64.json").read_text()
+    )
     assert storage["source_files"] == native["source_files"]
     assert storage["artifacts"] == native["artifacts"]
     assert {"periodictable", "orca-compact-parser"} <= {

@@ -4,7 +4,8 @@ This is the first Spack environment for Sasha's shared x86-64 software server.
 The default installation builds the Quantum ESPRESSO distribution with MPI.
 The optional quantum-energy package supplies the ORCA app's CPU Qiskit simulator
 and classical energy solvers. Separate packages provide Fulqrum CPU for selected
-determinants and Block2 for the ORCA DMRG panel. See [quantum worker installation](#quantum-energy-on-the-shared-server)
+determinants, Block2 for the ORCA DMRG panel, Julia/ITensor for Model Hamiltonians,
+and orbital analysis for ORCA. See [quantum worker installation](#quantum-energy-on-the-shared-server)
 and the [provider and validation inventory](../../docs/cluster-providers.md). The QE executables used
 by the apps come from one prefix. The build recipe and its dependencies are
 selected from the pinned Spack package repository in `spack.yaml`. The
@@ -47,7 +48,8 @@ mkdir -- "$EMPA_ENV"
 cp "$kit"/{spack.yaml,check-host.py,si.scf.in,verify-qe.sh,verify-qe-prefix.py,qe-7.5-programs.tsv} "$EMPA_ENV/"
 cp -R "$kit/spack_repo" "$EMPA_ENV/"
 cp "$kit"/{verify-quantum-energy.py,verify-fulqrum.py,verify-block2.py} "$EMPA_ENV/"
-cp -R "$kit/block2-check" "$EMPA_ENV/"
+cp "$kit"/{verify-itensor.py,verify-orca-character.py} "$EMPA_ENV/"
+cp -R "$kit"/{block2-check,itensor-check} "$EMPA_ENV/"
 git rev-parse HEAD > "$EMPA_ENV/catalog-revision.txt"
 ```
 
@@ -273,6 +275,89 @@ test "$(readlink -f "$(command -v block2main)")" = "$(readlink -f "$prefix/bin/b
   > "block2-$SITE-$(hostname -s).json"
 ```
 
+## Julia/ITensor and ORCA orbital analysis
+
+Add the package for each capability you intend to deploy. The two ORCA helpers
+serve different CalcJobs. `orca-tools` collects compact SCF and optimization
+output and `orca-character` computes orbital weights from the native JSON export.
+The `orca-helpers` package also provides the existing Dyson dispatcher.
+
+```bash
+set -euo pipefail
+: "${EMPA_ENV:?}" "${SPACK_ROOT:?}"
+cd "$EMPA_ENV"
+export SPACK_USER_CONFIG_PATH="$EMPA_ENV/build-config"
+sp=("$SPACK_ROOT/bin/spack" -e "$EMPA_ENV")
+for spec in empa.itensor-spin@=0.4.3.dev0 empa.orca-character@=2026.12.0 empa.orca-helpers@=2026.12.0; do
+    "${sp[@]}" add "$spec"
+done
+"${sp[@]}" concretize
+"${sp[@]}" install --use-buildcache=never
+"${sp[@]}" module tcl refresh -y
+for name in itensor-spin orca-character orca-helpers; do
+    "${sp[@]}" location -i "empa.$name" > "$name-prefix.txt"
+    "${sp[@]}" module tcl find "empa.$name" > "$name-module.txt"
+done
+```
+
+Julia 1.12.6, the upstream spin engine at `4f7f2f96`, its Project and Manifest,
+and the installed package depot travel together. Workers use the job directory
+for writable Julia caches and run offline. The single-node drivers use the
+spin-chain implementation adapted from Gonçalo Catarina, the upstream
+SpectralFunction.jl credits and the ITensorMPS licence shipped in the engine.
+The four-site open spin-½ antiferromagnet uses three bonds of 1 meV. Its
+exact ground energy is −(3 + 2√3)/4 meV. The spectral reference comprises 200
+points from Daint job 5529595, keyed by state, site and frequency. Run these
+commands from a fresh writable allocation directory on each execution host,
+with two CPUs and at least 12 GiB for ITensor.
+
+```bash
+set -euo pipefail
+: "${EMPA_ENV:?}" "${SITE:?}"
+python3 "$EMPA_ENV/check-host.py" "$SITE"
+module use "$EMPA_ENV/modulefiles"
+module load "$(cat "$EMPA_ENV/itensor-spin-module.txt")"
+model=$(cat "$EMPA_ENV/itensor-spin-prefix.txt")
+test "$(command -v itensor-spin-gs-local)" = "$model/bin/itensor-spin-gs-local"
+test "$(command -v itensor-spin-segment-local)" = "$model/bin/itensor-spin-segment-local"
+python3 "$EMPA_ENV/verify-itensor.py" "$model/bin" "$PWD/itensor-job" \
+    | tee "itensor-$SITE.log"
+```
+
+For ORCA, copy the test worker from the app revision below onto the shared
+mount. Sites with restricted outbound access can stage this one Python file on
+the build server. The numerical test checks its SHA256 and runs the same worker
+the AiiDA CalcJob sends. Its two nonorthogonal basis functions give equal
+Löwdin weights on both atoms in both orbitals.
+
+```bash
+curl --fail --location --output "$EMPA_ENV/orbital_character.py" \
+  https://raw.githubusercontent.com/nanotech-empa/aiidalab-orca/6322a4c6605cafa746d03c21bf7b492796999f2d/backend/src/aiida_empa_orca/scripts/orbital_character.py
+```
+
+```bash
+set -euo pipefail
+: "${EMPA_ENV:?}" "${SITE:?}"
+python3 "$EMPA_ENV/check-host.py" "$SITE"
+module use "$EMPA_ENV/modulefiles"
+module load "$(cat "$EMPA_ENV/orca-helpers-module.txt")"
+tools=$(cat "$EMPA_ENV/orca-helpers-prefix.txt")
+test "$(readlink -f "$(command -v orca-tools)")" = "$(readlink -f "$tools/bin/orca-tools")"
+"$tools/runtime/bin/python" -I -c 'from aiida_orca.parsers.cclib.ccio import ccread'
+module load "$(cat "$EMPA_ENV/orca-character-module.txt")"
+character=$(cat "$EMPA_ENV/orca-character-prefix.txt")
+test "$(readlink -f "$(command -v orca-character)")" = "$(readlink -f "$character/bin/orca-character")"
+"$character/runtime/bin/python" -I "$EMPA_ENV/verify-orca-character.py" \
+    "$character" "$EMPA_ENV/orbital_character.py" > "orca-character-$SITE.json"
+```
+
+Return each host's logs, prefix and module names, lockfile and receipts.
+The application needs the `empa_orca.orbital_character` Code with
+`aiidalab_orca_role=orbital_character` on the same AiiDA computer as
+`orca`, `orca_2json` and the storage Code. Use the site's licensed ORCA/MPI
+combination for the full H₂ workflow. The two-basis test uses a synthetic
+export and can run before site ORCA is available.
+
 ## Tigu site software and AiiDA handover
 
 On Tigu reuse the site's ORCA 6.1.1 at `/store/amsp/ORCA_6_1_1`, its
@@ -300,6 +385,5 @@ preserve older provenance-linked Codes when changing the executable provider.
 Further Spack recipes are qualified one family at a time. The existing
 [versioned Tigu runtime recipes](../../runtime-recipes/tigu/) and
 [administrator instructions](../../docs/tigu-modules-for-administrator.md)
-record the inputs for CP2K and the SPM tools, the Julia/Model Hamiltonians
-backend, and the remaining workers. Their existing qualification is specific
+record the inputs for CP2K, the SPM tools and the remaining workers. Their existing qualification is specific
 to those builds and does not qualify a future Spack build or Hali.

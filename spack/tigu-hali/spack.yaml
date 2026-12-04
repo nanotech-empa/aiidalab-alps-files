@@ -35,3 +35,9 @@ spack:
                     autoload: none
                 block2-dmrg:
                     autoload: none
+                itensor-spin:
+                    autoload: none
+                orca-character:
+                    autoload: none
+                orca-helpers:
+                    autoload: none

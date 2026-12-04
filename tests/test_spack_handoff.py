@@ -159,3 +159,17 @@ def test_fulqrum_compares_ci_vectors_by_key_and_rejects_shifted_energies(tmp_pat
     write(energies, vectors[:, ::-1])
     with pytest.raises(AssertionError):
         check["verify"](tmp_path, integrals, determinants, reference)
+
+
+def test_itensor_reference_compares_spectral_values_and_grid():
+    verify = runpy.run_path(str(KIT / "verify-itensor.py"))
+    reference = verify["spectrum"](KIT / "itensor-check/reference-daint.tsv")
+    assert verify["compare_spectra"](reference, reference) == 0
+    changed = reference.copy()
+    key = next(iter(changed))
+    changed[key] += 1e-3
+    with pytest.raises(ValueError, match="Spectrum differs"):
+        verify["compare_spectra"](changed, reference)
+    changed.pop(key)
+    with pytest.raises(ValueError, match="grid differs"):
+        verify["compare_spectra"](changed, reference)
