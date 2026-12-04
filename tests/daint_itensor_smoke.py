@@ -5,6 +5,7 @@ import json
 import math
 import os
 import subprocess
+import time
 from pathlib import Path
 
 
@@ -52,6 +53,11 @@ def main():
     exact_meV = -(3 + 2 * math.sqrt(3)) / 4
     assert ground["state"] == "complete" and ground["ground_states"] == 1, ground
     assert math.isclose(ground["ground_energy_meV"], exact_meV, abs_tol=1e-7), ground
+    # Leave time for the driver to publish its status before the allocation ends.
+    end_time = int(os.environ["SLURM_JOB_END_TIME"])
+    segment_seconds = end_time - int(time.time()) - 120
+    if segment_seconds <= 0:
+        raise RuntimeError("No time left in the allocation for the spectral check")
     segment = run_driver(
         "itensor-spin-segment",
         "segment.json",
@@ -65,8 +71,12 @@ def main():
                 "checkpoint_every": 4,
                 "heartbeat_every": 4,
             },
-            "layout": {"nodes": 1, "processes_per_node": 1, "threads_per_process": threads,
-                       "internal_stop_seconds": 2500},
+            "layout": {
+                "nodes": 1,
+                "processes_per_node": 1,
+                "threads_per_process": threads,
+                "internal_stop_seconds": segment_seconds,
+            },
             "workers": 1,
             "ground_state": "gs_checkpoint.jld2",
             "output_state": "state",
