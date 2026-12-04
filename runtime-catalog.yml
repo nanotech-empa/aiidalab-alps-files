@@ -63,9 +63,7 @@ variables:
     tigu_module_root: '{tigu_stack_root}/modulefiles'
     tigu_stack_source_id: 2be6aba43fe68ff72091470d0fe77f1fec7288177d5c64af884b3c31cc99e37e
     local_quantum_prefix: /home/jovyan/opt/native-runtimes/quantum-energy-4d92f718-aarch64
-    daint_model_root: /users/{cscsuser}/opt/empa-native-20261116
-    daint_model_prefix: '{daint_model_root}/model-4f7f2f963b'
-    model_native_uenv: empa-model-native/2026.11:3075642581
+    itensor_uenv: empa-itensor/4f7f2f96:3152375094
     conversion_uenv: empa-conversion/0.2.1:3077666140
     local_pythtb_prefix: /home/jovyan/opt/native-runtimes/pythtb-2.0.2-e172eccc1f-aarch64
 runtime_settings:
@@ -1689,61 +1687,55 @@ codes:
             extra: quantum_energy_tools
     daint_itensor_gs:
         computer: daint.alps
-        prepend_text: "#SBATCH --uenv={model_native_uenv}\n#SBATCH --view=default\nexport ITENSOR_SPIN_CASE_ROOT=\"{daint_model_prefix}/source/remote/engine\"\
-            \nexport ITENSOR_SPIN_JULIA=/user-environment/native/julia/bin/julia\nexport JULIA_DEPOT_PATH=\"{daint_model_prefix}/depot\"\nexport GKSwstype=100"
-        append_text: ''
-        use_double_quotes: false
-        with_mpi: false
-        label: itensor-spin-gs-4f7f2f96
-        description: Committed local Julia/ITensor engine 4f7f2f96
-        filepath_executable: '{daint_model_prefix}/source/remote/itensor-spin-gs-local'
+        label: itensor-spin-gs-4f7f2f96-uenv
+        description: Model Hamiltonians Slurm ground-state driver in {itensor_uenv}
+        filepath_executable: /user-environment/native/itensor/bin/itensor-spin-gs
         default_calc_job_plugin: itensor_spin.ground_state
+        with_mpi: false
+        use_double_quotes: false
+        prepend_text: |
+            #SBATCH --uenv={itensor_uenv}
+            #SBATCH --view=default
+        append_text: ''
         runtime_checks:
-            - arguments:
-                  - /user-environment/env/default/bin/python
-                  - -c
-                  - import json,pathlib; r=json.loads(pathlib.Path('{daint_model_prefix}/empa-model-runtime.json').read_text()); assert r['status']=='INSTALLED_AND_CHECKED';
-                    assert r['source_commit']=='4f7f2f963bacb5e870fc118842004e31609c7c55'; print('itensor-runtime-ready')
-              contains: itensor-runtime-ready
+            - arguments: [/user-environment/native/julia/bin/julia, --startup-file=no, --version]
+              contains: julia version 1.12.6
         runtime_receipt:
-            path: '{daint_model_prefix}/empa-model-runtime.json'
-            recipe_sha256: f8851732cb6b2892c8597890d62c54ec7108d81164de5735067968899cd87dc7
+            path: /user-environment/native/itensor/empa-model-runtime.json
+            recipe_sha256: c06296130a5afb69183b958dd619d08c9878371cfd086c34e5452c705c13d3f4
             extras:
                 engine_source_commit: 4f7f2f963bacb5e870fc118842004e31609c7c55
-                engine_sha256: 784c532115ff02208438130c1192a11de9328dfa0b0b3f25a37a92a314f574eb
+                engine_sha256: c958a09c50c98340e59ba5a72f677c482f2ebd1e21b4af18c17583059e8dd073
                 supports_spin_graph: true
             host: daint.alps.cscs.ch
-            image: '{model_native_uenv}'
+            image: '{itensor_uenv}'
             view: default
             python: /user-environment/env/default/bin/python
     daint_itensor_segment:
         computer: daint.alps
-        prepend_text: "#SBATCH --uenv={model_native_uenv}\n#SBATCH --view=default\nexport ITENSOR_SPIN_CASE_ROOT=\"{daint_model_prefix}/source/remote/engine\"\
-            \nexport ITENSOR_SPIN_JULIA=/user-environment/native/julia/bin/julia\nexport JULIA_DEPOT_PATH=\"{daint_model_prefix}/depot\"\nexport GKSwstype=100"
-        append_text: ''
-        use_double_quotes: false
-        with_mpi: false
-        label: itensor-spin-segment-4f7f2f96
-        description: Committed local Julia/ITensor engine 4f7f2f96
-        filepath_executable: '{daint_model_prefix}/source/remote/itensor-spin-segment-local'
+        label: itensor-spin-segment-4f7f2f96-uenv
+        description: Model Hamiltonians Slurm spectral-segment driver in {itensor_uenv}
+        filepath_executable: /user-environment/native/itensor/bin/itensor-spin-segment
         default_calc_job_plugin: itensor_spin.spectral_segment
+        with_mpi: false
+        use_double_quotes: false
+        prepend_text: |
+            #SBATCH --uenv={itensor_uenv}
+            #SBATCH --view=default
+        append_text: ''
         runtime_checks:
-            - arguments:
-                  - /user-environment/env/default/bin/python
-                  - -c
-                  - import json,pathlib; r=json.loads(pathlib.Path('{daint_model_prefix}/empa-model-runtime.json').read_text()); assert r['status']=='INSTALLED_AND_CHECKED';
-                    assert r['source_commit']=='4f7f2f963bacb5e870fc118842004e31609c7c55'; print('itensor-runtime-ready')
-              contains: itensor-runtime-ready
+            - arguments: [/user-environment/native/julia/bin/julia, --startup-file=no, --version]
+              contains: julia version 1.12.6
         runtime_receipt:
-            path: '{daint_model_prefix}/empa-model-runtime.json'
-            recipe_sha256: f8851732cb6b2892c8597890d62c54ec7108d81164de5735067968899cd87dc7
+            path: /user-environment/native/itensor/empa-model-runtime.json
+            recipe_sha256: c06296130a5afb69183b958dd619d08c9878371cfd086c34e5452c705c13d3f4
             extras:
                 engine_source_commit: 4f7f2f963bacb5e870fc118842004e31609c7c55
-                engine_sha256: 784c532115ff02208438130c1192a11de9328dfa0b0b3f25a37a92a314f574eb
+                engine_sha256: c958a09c50c98340e59ba5a72f677c482f2ebd1e21b4af18c17583059e8dd073
                 supports_spectral_bond_cap: true
                 supports_blas_execution_policy: true
             host: daint.alps.cscs.ch
-            image: '{model_native_uenv}'
+            image: '{itensor_uenv}'
             view: default
             python: /user-environment/env/default/bin/python
     daint_quantum_energy:
@@ -2594,25 +2586,6 @@ setup_tasks:
                   - --execute
               stream: true
               timeout: 7200
-    daint_model_runtime:
-        computer: daint.alps
-        codes:
-            - daint_itensor_gs
-            - daint_itensor_segment
-        commands:
-            - type: local
-              arguments:
-                  - '{local_python}'
-                  - '{config_files}/scripts/apply-daint-model.py'
-                  - --root
-                  - '{daint_model_root}'
-                  - --image
-                  - service::{model_native_uenv}
-                  - --account
-                  - '{grant}'
-                  - --execute
-              stream: true
-              timeout: 7500
     tigu_modules_conversion:
         computer: tigu-modules
         codes:
