@@ -1,0 +1,44 @@
+#!/bin/bash
+set -euo pipefail
+commit=4f7f2f963bacb5e870fc118842004e31609c7c55
+prefix=/user-environment/native/itensor
+julia=/user-environment/native/julia
+assets=/user-environment/meta/recipe/assets
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+curl --fail --location --retry 3 -o julia.tar.gz \
+    https://julialang-s3.julialang.org/bin/linux/aarch64/1.12/julia-1.12.6-linux-aarch64.tar.gz
+echo '029b93b857bd0ffd627f9a8580d3bbaa63daf008d7b7aed02fbceb8fd57c4899  julia.tar.gz' | sha256sum -c -
+mkdir -p "$julia" "$prefix"/{bin,depot}
+tar -xzf julia.tar.gz --strip-components=1 -C "$julia"
+"$julia/bin/julia" --version | grep -Fx 'julia version 1.12.6'
+
+curl --fail --location --retry 3 -o source.tar.gz \
+    "https://codeload.github.com/nanotech-empa/aiida-itensor-spin/tar.gz/$commit"
+echo '2703c7285b72d9a6d05d72bedfe2e68039a0982bd26111a725156c5261054a90  source.tar.gz' | sha256sum -c -
+tar -xzf source.tar.gz --strip-components=1 -C "$prefix" \
+    "aiida-itensor-spin-$commit/remote/engine" \
+    "aiida-itensor-spin-$commit/remote/itensor-spin-gs" \
+    "aiida-itensor-spin-$commit/remote/itensor-spin-segment" \
+    "aiida-itensor-spin-$commit/remote/run_segment_rank.sh" \
+    "aiida-itensor-spin-$commit/remote/segment_progress.jl"
+cd "$prefix"
+sha256sum -c "$assets/source.sha256"
+ln -s ../run_segment_rank.sh remote/engine/run_segment_rank.sh
+ln -s ../segment_progress.jl remote/engine/segment_progress.jl
+for name in itensor-spin-gs itensor-spin-segment; do
+    install -m 755 "$assets/launch" "bin/$name"
+done
+export JULIA_DEPOT_PATH="$prefix/depot:" JULIA_LOAD_PATH='@:@stdlib'
+export JULIA_NUM_THREADS='2,0' JULIA_NUM_PRECOMPILE_TASKS=2 JULIA_PKG_PRECOMPILE_AUTO=0
+export GKSwstype=100 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+project="$prefix/remote/engine/ITensor_env"
+"$julia/bin/julia" --startup-file=no --project="$project" -e '
+    using Pkg
+    Pkg.instantiate(; julia_version_strict=true)
+    Pkg.precompile(; strict=true)
+    using ITensors, ITensorMPS, JLD2, LaTeXStrings, Plots, WignerSymbols
+'
+sha256sum -c "$assets/source.sha256"
+/user-environment/env/default/bin/python "$assets/receipt.py" "$prefix" "$commit"

@@ -17,7 +17,7 @@ its own modules or uenvs even when the notebook runs on a different architecture
 | ORCA, orca_plot, orca_2json | Verified installation or authorized vendor download and matching OpenMPI | Licensed site module | Excluded |
 | ORCA tools and Dyson | Install or reuse verified native helpers | Module | Excluded |
 | Block2 and quantum-energy worker | Native recipes | Modules | Model and quantum uenvs |
-| Julia/ITensor | Native Julia with frozen engine, Project, Manifest and depot | Modules and frozen engine | Shared Julia and account-authorized engine |
+| Julia/ITensor | Native Julia with frozen engine, Project, Manifest and depot | Modules and frozen engine | Shared Julia/ITensor engine and Slurm drivers |
 | PythTB | Native worker from installed app source | Native worker and Slurm integration | Excluded |
 | Gaussian | Excluded | Licensed site distribution when its app is installed | Excluded |
 
@@ -73,13 +73,14 @@ repointing it. Preserve all historical Codes and provenance.
 
 ## Daint shared uenv policy
 
+ORCA, Gaussian and PythTB are not installed on Daint.
+
 Reuse an existing compatible uenv first. Build missing images with the CSCS
 `uenv build` service using `uenv-recipes/daint/` and
 `scripts/build-daint-uenv.py`. The service namespace is accessible to all CSCS
 users; a group-only filesystem repository is a different supported distribution
-route. Never include private repositories, licensed binaries, credentials or
-research data in a public service build. In particular the Model engine's
-private source is not a public uenv payload.
+route. Only redistribute software cleared for this audience. Keep credentials
+and research inputs outside the recipe.
 
 Record exact source hash, returned service URL/tag, image identity, view,
 executable/data paths, import/MPI tests and the real qualification outcome. A
@@ -125,8 +126,34 @@ executable launcher already present in the account.
 Phonopy continues to reuse
 the suitable existing `critic2/1.2:1952527021` image.
 
-The Model native image contains only public Julia/Block2. Its selected private
-engine, unchanged Project/Manifest and private depot are prepared by the scoped
-Model task in an account-owned prefix, never embedded in the public image.
-That per-user Daint preparation and actual Model GUI/Slurm jobs remain separate
-acceptance items. ORCA, Gaussian and PythTB are not installed on Daint.
+### Model Hamiltonians on Daint
+
+The ground-state and spectral-segment Codes share the CSCS service image
+`empa-itensor/4f7f2f96:3152375094` and the `default` view. Setup pulls
+the image and verifies its launchers and provenance receipt. The image
+includes Julia 1.12.6, the locked packages and artifacts, and the upstream
+Slurm drivers. Julia can write scratch files in the calculation directory.
+Block2 retains its existing image. Existing calculations keep their original
+Code references.
+
+To obtain the same image directly on Daint:
+
+```bash
+uenv image pull service::empa-itensor/4f7f2f96:3152375094
+uenv image inspect empa-itensor/4f7f2f96:3152375094
+```
+
+Image SHA-256 is `05611d0e230700d91cc9e89c03518533519a583870c6f19bf1d029f29cd1b60a`.
+The native entry points are `/user-environment/native/itensor/bin/itensor-spin-gs`
+and `/user-environment/native/itensor/bin/itensor-spin-segment`.
+[CSCS build log](https://cicd-ext-mw.cscs.ch/ci//uenv/build?image=dc976pbbrris71umor1g-3690753405420143)
+and [upstream engine](https://github.com/nanotech-empa/aiida-itensor-spin/tree/4f7f2f963bacb5e870fc118842004e31609c7c55/remote).
+
+On December 4, 2026, a single-node GH200 Slurm job ran both drivers on
+a four-site open spin-1/2 Heisenberg chain with uniform exchange of 1 meV.
+The ground-state energy was −1.6160254037844388 meV. The spectral driver
+read that checkpoint and collected all 12 site/channel tasks into 200
+finite spectrum rows. To repeat the check, run `tests/daint_itensor_smoke.py`
+in an empty job directory with this image, the default view, one Slurm task
+and two CPUs. Multi-node scaling and submission through the Model
+Hamiltonians GUI remain separate checks.

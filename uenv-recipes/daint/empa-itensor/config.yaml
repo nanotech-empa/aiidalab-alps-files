@@ -1,0 +1,6 @@
+name: empa-itensor
+spack:
+  repo: https://github.com/spack/spack.git
+  commit: 2bfcc69fa870d3c6919be87593f22647981b648a
+store: /user-environment
+description: Model Hamiltonians ground-state and spectral solvers with Julia 1.12.6 for Daint GH200

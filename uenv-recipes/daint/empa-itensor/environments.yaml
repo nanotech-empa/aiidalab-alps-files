@@ -1,0 +1,10 @@
+gcc-env:
+  compiler:
+  - toolchain: gcc
+    spec: gcc@13
+  unify: true
+  specs:
+  - python@3.12
+  views:
+    default:
+      link: all
