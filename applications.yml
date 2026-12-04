@@ -72,6 +72,9 @@ applications:
         - nanoribbons
         - aiidalab-empa-nanoribbons
         codes:
+        - pw
+        - pp
+        - projwfc
         - cubehandler
         - overlapeiger
         - cp2k
