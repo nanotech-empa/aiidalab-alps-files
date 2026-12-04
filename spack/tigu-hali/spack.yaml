@@ -1,0 +1,30 @@
+---
+spack:
+    specs:
+        - quantum-espresso@=7.5+mpi build_system=cmake ^openmpi@=5.0.10
+    view: false
+    repos:
+        builtin:
+            git: https://github.com/spack/spack-packages.git
+            commit: 3ebd010da9b44edbfd14adc1f08d2c1a129e3f6a
+    packages:
+        all:
+            require: [target=x86_64_v3]
+    concretizer:
+        unify: true
+        reuse: false
+    config:
+        install_tree:
+            root: $env/store
+    modules:
+        default:
+            enable: [tcl]
+            arch_folder: false
+            roots:
+                tcl: $env/modulefiles
+            tcl:
+                projections:
+                    all: empa/{name}/{version}
+                hash_length: 7
+                all:
+                    autoload: direct

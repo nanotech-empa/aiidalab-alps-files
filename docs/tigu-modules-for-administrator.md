@@ -1,5 +1,9 @@
 # Tigu shared modules and per-user installation
 
+For Sasha's shared Spack server, start with the
+[Quantum ESPRESSO 7.5 build and execution checks](../spack/tigu-hali/README.md).
+It includes separate Tigu and Hali acceptance steps and the handover to AiiDA.
+
 The deployment target is a set of versioned shared modules for the scientific
 programs used by the Empa apps. Per-user installations are the initial test path
 and the fallback when a suitable shared module is absent. An administrator must
