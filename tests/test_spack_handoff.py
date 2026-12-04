@@ -118,3 +118,44 @@ def test_quantum_provider_uses_catalog_lock_and_exposes_one_worker():
     assert set(recipe["executables"]) == {"bin/python", "bin/quantum-energy"}
     worker_sha = runpy.run_path(str(KIT / "verify-quantum-energy.py"))["SOURCE_SHA"]
     assert any(worker_sha in arg for check in recipe["checks"] for arg in check)
+
+
+def test_fulqrum_compares_ci_vectors_by_key_and_rejects_shifted_energies(tmp_path):
+    import numpy as np
+
+    check = runpy.run_path(str(KIT / "verify-fulqrum.py"))
+    integrals, determinants, reference = check["synthetic_inputs"](tmp_path)
+    keys, energies, vectors = reference
+    shuffled = [2, 0, 1]
+    result = {
+        "backend": "cpu",
+        "fulqrum": "1.0.0rc1",
+        "ranks": 1,
+        "devices": [],
+        "dimension": 3,
+        "hamiltonian_sha256": check["digest"](integrals),
+        "determinants_sha256": check["digest"](determinants),
+        "residual_hartree": [0, 0],
+    }
+
+    def write(e, v):
+        np.savez(
+            tmp_path / "states.npz",
+            determinant_uint64=keys[shuffled].astype("uint64"),
+            ci_vectors=v[shuffled],
+            energies_hartree=e,
+        )
+        (tmp_path / "result.json").write_text(
+            json.dumps({**result, "energies_hartree": e.tolist()})
+        )
+
+    write(energies, vectors * [-1, 1])
+    assert (
+        check["verify"](tmp_path, integrals, determinants, reference)["dimension"] == 3
+    )
+    write(energies + 1e-6, vectors)
+    with pytest.raises(AssertionError):
+        check["verify"](tmp_path, integrals, determinants, reference)
+    write(energies, vectors[:, ::-1])
+    with pytest.raises(AssertionError):
+        check["verify"](tmp_path, integrals, determinants, reference)

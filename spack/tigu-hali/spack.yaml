@@ -31,3 +31,7 @@ spack:
                     autoload: direct
                 quantum-energy:
                     autoload: none
+                fulqrum-cpu:
+                    autoload: none
+                block2-dmrg:
+                    autoload: none

@@ -3,7 +3,8 @@
 This is the first Spack environment for Sasha's shared x86-64 software server.
 The default installation builds the Quantum ESPRESSO distribution with MPI.
 The optional quantum-energy package supplies the ORCA app's CPU Qiskit simulator
-and classical energy solvers. See [quantum worker installation](#quantum-energy-on-the-shared-server)
+and classical energy solvers. Separate packages provide Fulqrum CPU for selected
+determinants and Block2 for the ORCA DMRG panel. See [quantum worker installation](#quantum-energy-on-the-shared-server)
 and the [provider and validation inventory](../../docs/cluster-providers.md). The QE executables used
 by the apps come from one prefix. The build recipe and its dependencies are
 selected from the pinned Spack package repository in `spack.yaml`. The
@@ -45,7 +46,8 @@ test "$(git -C "$SPACK_ROOT" rev-parse HEAD)" = 3e19345b6e12f5ff1b874f4059622fc6
 mkdir -- "$EMPA_ENV"
 cp "$kit"/{spack.yaml,check-host.py,si.scf.in,verify-qe.sh,verify-qe-prefix.py,qe-7.5-programs.tsv} "$EMPA_ENV/"
 cp -R "$kit/spack_repo" "$EMPA_ENV/"
-cp "$kit/verify-quantum-energy.py" "$EMPA_ENV/"
+cp "$kit"/{verify-quantum-energy.py,verify-fulqrum.py,verify-block2.py} "$EMPA_ENV/"
+cp -R "$kit/block2-check" "$EMPA_ENV/"
 git rev-parse HEAD > "$EMPA_ENV/catalog-revision.txt"
 ```
 
@@ -173,6 +175,103 @@ Return the module, prefix, lockfile and receipts. The AiiDA maintainer then
 registers the verified Tigu worker using its real manifest and tests the
 ORCA app's worker selector with a normal account. Existing user registrations
 and the shared installation have different executable paths.
+
+## Fulqrum CPU on the shared server
+
+Add this optional package for selected-determinant diagonalization. It uses the
+Fulqrum 1.0.0rc1 C++/OpenMP Hamiltonian and SciPy ARPACK for the lowest
+eigenpairs. It accepts the same `--fcidump`, `--determinants`, `--roots` and
+`--tol` arguments as the existing AiiDA shell Code. It writes `result.json`
+and `states.npz` in the job directory. The packed uint64 keys store the alpha
+bits below the beta bits. Use one process per calculation.
+
+On the build server, use the pinned Spack checkout, C++17/OpenMP v3 compiler and glibc
+2.31 environment described above. Allow HTTPS to GitHub (including recursive
+submodules) and files.pythonhosted.org. The recipe pins the upstream commit,
+installation scripts and ten CPython 3.12 build/runtime wheels by SHA-256.
+Build into the final absolute shared mount. Save the lockfile and module name.
+
+```bash
+set -euo pipefail
+cd -- "${EMPA_ENV:?}"
+export SPACK_USER_CONFIG_PATH="$EMPA_ENV/build-config"
+spack_cmd=("$SPACK_ROOT/bin/spack" -e "$EMPA_ENV")
+"${spack_cmd[@]}" add empa.fulqrum-cpu@=1.0.0rc1
+"${spack_cmd[@]}" concretize
+"${spack_cmd[@]}" install --use-buildcache=never
+"${spack_cmd[@]}" module tcl refresh --yes-to-all
+"${spack_cmd[@]}" module tcl find empa.fulqrum-cpu > fulqrum-module.txt
+"${spack_cmd[@]}" location -i empa.fulqrum-cpu > fulqrum-prefix.txt
+```
+
+From a writable job directory on a Tigu compute node, set `SITE=tigu`.
+Use an ordinary account and a fresh module shell. Repeat on Hali with
+`SITE=hali` once its mount and permissions are available.
+
+```bash
+set -euo pipefail
+: "${EMPA_ENV:?}" "${SITE:?}"
+python3 "$EMPA_ENV/check-host.py" "$SITE"
+module use "$EMPA_ENV/modulefiles"
+module load "$(cat "$EMPA_ENV/fulqrum-module.txt")"
+prefix=$(cat "$EMPA_ENV/fulqrum-prefix.txt")
+test "$(readlink -f "$(command -v fulqrum)")" = "$(readlink -f "$prefix/bin/fulqrum")"
+"$prefix/runtime/bin/python" -I "$EMPA_ENV/verify-fulqrum.py" "$prefix" \
+  > "fulqrum-$SITE-$(hostname -s).json"
+```
+
+The synthetic test diagonalizes a three-orbital, one-electron Hamiltonian.
+It compares both energies and eigenvectors with an independent dense solution,
+checks the residuals, and exercises the core-energy offset and a shuffled
+determinant input. For an authorized comparison with the archived molecular
+reference, run the same verification command with
+`--fcidump /path/to/FCIDUMP --reference-dir /path/to/reference`. The latter
+directory contains `a2-512.npy` and `a2-512-reference-vectors.npz`.
+The verifier checks all three file digests and compares both roots to the
+independent PySCF/LAPACK result. Only the synthetic inputs are distributed.
+Return the module name, resolved prefix, lockfile and per-host JSON receipts.
+Once the shared Tigu installation passes the checks, use that exact executable
+for the AiiDA Code and verify it with an ordinary user's job.
+
+## Block2 DMRG on the shared server
+
+For the ORCA app’s native DMRG panel, add `empa.block2-dmrg@=0.5.4` to the
+same versioned environment before concretizing. The package installs the
+official CPU wheel and its locked Tigu dependencies. Its build-time micromamba
+is pinned by SHA-256. The module exposes the `block2main` command.
+
+```bash
+set -euo pipefail
+cd -- "${EMPA_ENV:?}"
+export SPACK_USER_CONFIG_PATH="$EMPA_ENV/build-config"
+spack_cmd=("$SPACK_ROOT/bin/spack" -e "$EMPA_ENV")
+"${spack_cmd[@]}" add empa.block2-dmrg@=0.5.4
+"${spack_cmd[@]}" concretize
+"${spack_cmd[@]}" install --use-buildcache=never
+"${spack_cmd[@]}" module tcl refresh --yes-to-all
+"${spack_cmd[@]}" module tcl find empa.block2-dmrg > block2-module.txt
+"${spack_cmd[@]}" location -i empa.block2-dmrg > block2-prefix.txt
+```
+
+From a writable job directory on each approved execution host, qualify the
+module with one CPU and at least 4 GiB of memory. The three-orbital singlet
+fixture and generated input are the ORCA app's analytic ground-state example.
+[ORCA input at the tested revision](https://github.com/nanotech-empa/aiidalab-orca/blob/6322a4c6605cafa746d03c21bf7b492796999f2d/src/aiidalab_orca/data/dmrg-three-orbital.fcidump).
+The test checks the native sweep energies, ground-state expectation of −2 Ha,
+density trace 2 and occupations 2, 0, 0. Return the JSON with the module name,
+lockfile, resolved prefix and the installed `runtime/empa-runtime.json` receipt.
+
+```bash
+set -euo pipefail
+: "${EMPA_ENV:?}" "${SITE:?}"
+python3 "$EMPA_ENV/check-host.py" "$SITE"
+module use "$EMPA_ENV/modulefiles"
+module load "$(cat "$EMPA_ENV/block2-module.txt")"
+prefix=$(cat "$EMPA_ENV/block2-prefix.txt")
+test "$(readlink -f "$(command -v block2main)")" = "$(readlink -f "$prefix/bin/block2main")"
+"$prefix/runtime/bin/python" -I "$EMPA_ENV/verify-block2.py" "$prefix" \
+  > "block2-$SITE-$(hostname -s).json"
+```
 
 ## Tigu site software and AiiDA handover
 
