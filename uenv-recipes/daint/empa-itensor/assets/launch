@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+prefix=/user-environment/native/itensor
+export ITENSOR_SPIN_CASE_ROOT="$prefix/remote/engine"
+export ITENSOR_SPIN_JULIA=/user-environment/native/julia/bin/julia
+# Each AiiDA calculation has its own shared working directory on Daint.
+# Julia may write scratch files there; packages and artifacts live in the image.
+export JULIA_DEPOT_PATH="$PWD/.julia-depot:$prefix/depot:"
+export JULIA_LOAD_PATH='@:@stdlib' JULIA_PKG_OFFLINE=true GKSwstype=100
+exec /user-environment/env/default/bin/python "$prefix/remote/${0##*/}" "$@"

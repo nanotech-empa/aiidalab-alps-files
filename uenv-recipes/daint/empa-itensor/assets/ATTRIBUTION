@@ -1,0 +1,6 @@
+Model Hamiltonians uses the spin-chain implementation adapted from Gonçalo
+Catarina's work. The engine and Slurm launchers are from
+https://github.com/nanotech-empa/aiida-itensor-spin at commit
+4f7f2f963bacb5e870fc118842004e31609c7c55.
+SpectralFunction.jl credits https://github.com/grafrap/DMRG_Bachelor-Arbeit/.
+The engine includes THIRD_PARTY_LICENSE_ITensorMPS.txt for BondDimensionControl.jl.
