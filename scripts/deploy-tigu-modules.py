@@ -42,6 +42,7 @@ FAMILIES = {
     "block2": ("block2-0.5.4", "empa/block2/0.5.4"),
     "render": ("cubehandler-245db38", "empa/cubehandler/245db38"),
     "support": ("support-20261116", "empa/support/20261116"),
+    "character": ("orca-character", "empa/orca-character/1"),
     "helpers": ("orca-helpers-4d92f71", "empa/orca-helpers/4d92f71"),
     "julia": ("julia-1.12.6", "empa/julia/1.12.6"),
     "model": ("itensor-4f7f2f96-offline", "empa/itensor/0.4.3-4f7f2f96-offline"),
@@ -64,6 +65,7 @@ for _family in (
     "pythtb",
     "quantum",
     "conversion",
+    "character",
     *SUPPORT_COMPONENTS,
 ):
     _build = hashlib.sha256((RECIPES / (_family + ".json")).read_bytes()).hexdigest()[
