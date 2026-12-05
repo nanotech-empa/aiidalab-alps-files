@@ -21,14 +21,22 @@ Choose the provider in the column for the computer that will run the calculation
 
 ## Tigu shared installation
 
-Follow the [Spack installation guide](../spack/tigu-hali/README.md) for the shared path, toolchain, Linux ABI, source access and generated modules. The base environment installs QE. For the full stack, add the six optional quantum and ORCA roots listed below and the twelve scientific roots in [provider-specs.txt](../spack/tigu-hali/provider-specs.txt) before final concretization. The guide includes the corresponding build and module commands. Use the same catalog revision for the package definitions and the spec list.
+Follow the [Spack installation guide](../spack/tigu-hali/README.md) through preparation of the shared environment directory and compiler discovery. QE is already in the base environment. For the complete stack, run this block on the **build server** before the guide's first concretization. It selects the six quantum and ORCA packages and the twelve [scientific packages](../spack/tigu-hali/provider-specs.txt) from the same catalog checkout. Then continue with the guide's concretization, installation and module generation commands.
 
-- `empa.quantum-energy@=2026.12.0`
-- `empa.fulqrum-cpu@=1.0.0rc1`
-- `empa.block2-dmrg@=0.5.4`
-- `empa.itensor-spin@=0.4.3.dev0`
-- `empa.orca-character@=2026.12.0`
-- `empa.orca-helpers@=2026.12.0`
+```bash
+set -euo pipefail
+cd "${EMPA_ENV:?}"
+export SPACK_USER_CONFIG_PATH="$EMPA_ENV/build-config"
+for spec in empa.quantum-energy@=2026.12.0 empa.fulqrum-cpu@=1.0.0rc1 \
+            empa.block2-dmrg@=0.5.4 empa.itensor-spin@=0.4.3.dev0 \
+            empa.orca-character@=2026.12.0 empa.orca-helpers@=2026.12.0
+do
+    "${SPACK_ROOT:?}/bin/spack" -e "$EMPA_ENV" add "$spec"
+done
+while IFS= read -r spec; do
+    "$SPACK_ROOT/bin/spack" -e "$EMPA_ENV" add "$spec"
+done < provider-specs.txt
+```
 
 Keep the shared version directory, modulefiles and `spack.lock` together. ORCA and Gaussian use the site's existing licensed installations. Tigu's site ORCA and the Spack QE build use different MPI stacks. Each job loads the module for its own executable.
 
