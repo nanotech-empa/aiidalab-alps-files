@@ -1,0 +1,271 @@
+{
+  "cp2k/2026.2:v1": {
+    "image_id": "872529bb8a86383e",
+    "installed_spack_specs": "spack-dags/cp2k.tsv",
+    "registry_sha256": "872529bb8a86383e668f8a43aa8b0afee68a9d9b5f22378618ec3e7567a44469",
+    "spack": {
+      "commit": "v1.2.2",
+      "packages": {
+        "commit": "c8a1d4c51f91e5d5cf65f52be4ef2b44b7bc7ea6",
+        "repo": "https://github.com/spack/spack-packages.git"
+      },
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "7.0.0-dev",
+    "target": "daint%gh200",
+    "upstream_recipe": "https://github.com/eth-cscs/alps-uenv/tree/60229d09e4dc42dab6a57f057445b06a1b2620a9/recipes/cp2k/2026.2/gh200"
+  },
+  "critic2/1.2:1952527021": {
+    "embedded_recipe_inputs": {
+      "compilers.yaml": "3775988179ceafd0bf879bfb199c7e05dbeb8978448cb3207d9c41d315ac3a9a",
+      "config.yaml": "ddcda4ac84841b3beae81de24ed29f37bbe51bd1b67b15f6975cdd80a56555a7",
+      "environments.yaml": "c19aa24ed97ef739e0d7415cea9bb4aec6330bcddfca99bf8e96996c5fc63622",
+      "repo/packages/critic2/package.py": "59736d2fb4a15f43eaf11ed42e7bb2202493557965c4be52e6da367ba0001f30",
+      "repo/packages/py-cp2k-spm-tools/package.py": "4581fa7c6edc943fb484f6122a6484312fced89409773037192a0d4fceecf899",
+      "repo/packages/py-cubehandler/package.py": "fe5edc807633cc024dcce1f91896eda9f342b6a8958c1dc0443b1bafbef4a114",
+      "repo/packages/py-gpaw/libxc.patch": "b43b9b4ec1416cddbe9795a71efcfccf9900da04d3ad5be0d22241e09dd4ab89",
+      "repo/packages/py-gpaw/package.py": "3723ad5298b1268401b55c79dbcd82e25c7fcbe1aa11388ad8643e5d102845ce",
+      "repo/packages/py-gpaw/readme.md": "3908c227238eb3ce1ee2384cc8ce4d0ccac12fe00604a8146cbb2d1c39063f19",
+      "repo/packages/py-monty/package.py": "983da543ddd3a32f7b57aad6ffb8bc030fd9cdc37243350a954442fe05166f86",
+      "repo/packages/py-phonopy/package.py": "38dc552a9c1872ebca29e3252630831ed96435a236abf33e016c5ff2e7350a55",
+      "repo/packages/py-ppafm/package.py": "ccbdffcb9475b4058dd8c35d72d17685f9d96d9d5d115a663e0c9d8919a88528",
+      "repo/packages/py-pymatgen/package.py": "8bce18eaf6cfa233a6ba8932e3ba39cae13f74d09d2902c70a9f8ab8374c5120",
+      "repo/packages/py-symfc/package.py": "ce3630ff60b97e1e544847017b23624cc65626c77617a9a37767be09e73d4f13",
+      "repo/repo.yaml": "0c8815e8d7cdbe6ccbadd556ce765f054b7a2030c9b5b3e21779554859ee5831"
+    },
+    "image_id": "1171f720a451f61e",
+    "installed_dependency_graph": "spack-dags/critic2-graph.json",
+    "installed_spack_specs": "spack-dags/critic2.tsv",
+    "rebuild_spack_commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+    "recipe": "../../uenv-recipes/daint/critic2-phonopy",
+    "registry_sha256": "1171f720a451f61e4c931c1ae497ecf912023ec267eb40ff1c35788f856eda06",
+    "spack": {
+      "commit": "releases/v0.23",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "empa-conversion/0.2.1:3077666140": {
+    "embedded_recipe_inputs": {
+      "assets/install-local-runtime.py": "99718a4e3afaf5d2aba667bdf7a3999db5184e9b57f78d5dba99e93dba3b0f04",
+      "assets/wan2skeaf.json": "44f8778aa2e6645b28ed2d11b4afbf250d584e8f770220a16edaa7bffdc60321",
+      "compilers.yaml": "8cb3a4c0236478f409b9e2d6863143d8867f6d649a6c2ad49b8bd7abc6deb769",
+      "config.yaml": "e2ec4b0b3033badead6604c6032f8bd12ad11d028a1e910480a1ee9cfba04f87",
+      "environments.yaml": "62a6499a8ae7cbc40942de7107358c7f15f888c27418cbd03563503f9ec9598c",
+      "post-install": "48988638aa09351795eed0e468aa4fe3c13ff711fd578a67a6ba808a434a95c0"
+    },
+    "image_id": "cc73dea449b8d86c",
+    "installed_spack_specs": "spack-dags/empa-quantum.tsv",
+    "recipe": "../../uenv-recipes/daint/empa-conversion",
+    "registry_sha256": "cc73dea449b8d86c0929f0f3935bf67baa91af841b19986bf1a9039e7dd820f6",
+    "spack": {
+      "commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "empa-itensor/4f7f2f96:3152375094": {
+    "embedded_recipe_inputs": {
+      "assets/ATTRIBUTION": "75dc19f7c0bd509b9b9b34db1589ecc1510cc1684b416ef9d400046f160d5635",
+      "assets/launch": "3e97797b6225625d4c5113cb1485d5ed1616e5484497f2f4a1697673c7c2d891",
+      "assets/receipt.py": "7aeb6ec39981ec5af8df1a369f2f33b5ea5e6ebd8ea89dd160bf9d8740e72615",
+      "assets/source.sha256": "c958a09c50c98340e59ba5a72f677c482f2ebd1e21b4af18c17583059e8dd073",
+      "compilers.yaml": "8cb3a4c0236478f409b9e2d6863143d8867f6d649a6c2ad49b8bd7abc6deb769",
+      "config.yaml": "62168c0bf73c5dee4bdeb05d4d8bc7ddb10db4340a96c6b23546aab33be8edaa",
+      "environments.yaml": "3cdb1057f983e2f8f1c8525b5bc0d085105b52d46be0722789435f1e5b58c58b",
+      "post-install": "c06296130a5afb69183b958dd619d08c9878371cfd086c34e5452c705c13d3f4"
+    },
+    "image_id": "05611d0e230700d9",
+    "installed_spack_specs": "spack-dags/empa-itensor.tsv",
+    "recipe": "https://github.com/nanotech-empa/aiidalab-alps-files/tree/591495b54d04ebd77d9a16b91e10f5b3d6ffdaac/uenv-recipes/daint/empa-itensor",
+    "registry_sha256": "05611d0e230700d91cc9e89c03518533519a583870c6f19bf1d029f29cd1b60a",
+    "spack": {
+      "commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "empa-model-native/2026.11:3075642581": {
+    "embedded_recipe_inputs": {
+      "assets/block2-0.5.4-cp312-aarch64.json": "c5825a5d65b0a61112b14a8b54fe131673936eb2079d46ed78a0d63f72bae297",
+      "assets/install-local-runtime.py": "89a074c0d994337cb3be9c0c80478b32e2fad75d0420439864196cd18ba858d5",
+      "assets/julia-1.12.6-linux-aarch64.json": "bd1caedfa04c129ba5b7a07fc9578d0abc5e9942d9c41ca487bcb99fb1ab7909",
+      "compilers.yaml": "8cb3a4c0236478f409b9e2d6863143d8867f6d649a6c2ad49b8bd7abc6deb769",
+      "config.yaml": "40bfe50a9fa26d415e3748b55d3b9cee52d8131473179b8d33a4fe6d7edce21b",
+      "environments.yaml": "62a6499a8ae7cbc40942de7107358c7f15f888c27418cbd03563503f9ec9598c",
+      "post-install": "185d9c500ba8dd3862b6d8751dd26a27c75c4783324ce8e701b9eebf9db22c0a"
+    },
+    "image_id": "e5c0a64fe7255c66",
+    "installed_spack_specs": "spack-dags/empa-quantum.tsv",
+    "recipe": "../../uenv-recipes/daint/empa-model-native",
+    "registry_sha256": "e5c0a64fe7255c66dd1c54ec489f1323800b7958ae128d61f322a70a1eb91465",
+    "spack": {
+      "commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "empa-postprocess/2026.11:3075642218": {
+    "embedded_recipe_inputs": {
+      "assets/banduppy-1.0.0-cp312-aarch64.json": "5f8c5cacb106c74961bceafff01f4740c4b97fea8319a63685f5bdfee3a7bdf5",
+      "assets/install-local-runtime.py": "89a074c0d994337cb3be9c0c80478b32e2fad75d0420439864196cd18ba858d5",
+      "assets/python-worker-cp312-aarch64.json": "53f2c9cccc86ad2c0d727668600bcc02698fe096947fe6559e72b2d685713e7f",
+      "compilers.yaml": "8cb3a4c0236478f409b9e2d6863143d8867f6d649a6c2ad49b8bd7abc6deb769",
+      "config.yaml": "576c85ed542741ef96049961884cbd7874b03ef66c64dbbb78c970eb5e8db474",
+      "environments.yaml": "62a6499a8ae7cbc40942de7107358c7f15f888c27418cbd03563503f9ec9598c",
+      "post-install": "fd3e289fc221d525e7f6a298e9ee280928c9ea8a61948285ce75c6ef47b0889f"
+    },
+    "image_id": "950efe2996b7cae7",
+    "installed_spack_specs": "spack-dags/empa-quantum.tsv",
+    "recipe": "../../uenv-recipes/daint/empa-postprocess",
+    "registry_sha256": "950efe2996b7cae730b5007c82365c886b6b45f0a05aaac695e8ed3163cf34e8",
+    "spack": {
+      "commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "empa-quantum/4d92f718:3075816173": {
+    "embedded_recipe_inputs": {
+      "assets/install-local-runtime.py": "f17385479946e5555cd18b21dc6ef008148d40bfb8d576cb8929e2f94a368c0e",
+      "assets/quantum-energy-cp312-aarch64.json": "5e98169179774ad6198a5f22b04ece03b2bf0598d6557ac05fa82df5b41670f2",
+      "compilers.yaml": "8cb3a4c0236478f409b9e2d6863143d8867f6d649a6c2ad49b8bd7abc6deb769",
+      "config.yaml": "d722ecd7681e956113e2ef177f26a440897dc2578afcabd80a591138e9645536",
+      "environments.yaml": "62a6499a8ae7cbc40942de7107358c7f15f888c27418cbd03563503f9ec9598c",
+      "post-install": "525df8184d3c11a0c690358407b820f9e021c17af912936cec22799027c73917"
+    },
+    "image_id": "328bca44c0489e5e",
+    "installed_spack_specs": "spack-dags/empa-quantum.tsv",
+    "recipe": "../../uenv-recipes/daint/empa-quantum",
+    "registry_sha256": "328bca44c0489e5e70b0d3a5c684dc41ec07bf1b859460660c96176cf16417ce",
+    "spack": {
+      "commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "empa-render/0.2.1-245db38:3075642343": {
+    "embedded_recipe_inputs": {
+      "assets/cube-render-linux-aarch64.json": "9bb74771d39e1f98058ff74b9fadf90e616e9849421f96d48c2ad9899b7ce912",
+      "assets/install-local-runtime.py": "89a074c0d994337cb3be9c0c80478b32e2fad75d0420439864196cd18ba858d5",
+      "assets/micromamba.json": "1d522863c51ecf1d28fe4055add7308ca637a125d2061779cd66c4a38306ad2f",
+      "compilers.yaml": "8cb3a4c0236478f409b9e2d6863143d8867f6d649a6c2ad49b8bd7abc6deb769",
+      "config.yaml": "7fdb4623b04856896496279dc4e1a6e268cf3ebdfd31a2b93a26222d0377a3c9",
+      "environments.yaml": "62a6499a8ae7cbc40942de7107358c7f15f888c27418cbd03563503f9ec9598c",
+      "post-install": "74c3c33e49dfa5e3015bf499b551cf3318ed129dc0488662679a497af2a2c2d5"
+    },
+    "image_id": "13c7c0df3ae74745",
+    "installed_spack_specs": "spack-dags/empa-quantum.tsv",
+    "recipe": "../../uenv-recipes/daint/empa-render",
+    "registry_sha256": "13c7c0df3ae747455a5f3a34a8cd76bc3a79f85b5061167f0d8a2dcd3cbaa7f8",
+    "spack": {
+      "commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "empa-spm-native/1.6.0-a0e486a:3077571942": {
+    "embedded_recipe_inputs": {
+      "assets/daint-spm.json": "00e83e359d5147b0cc106170466e393007910df0d37f07726a181f9ee24010e0",
+      "assets/install-local-runtime.py": "99718a4e3afaf5d2aba667bdf7a3999db5184e9b57f78d5dba99e93dba3b0f04",
+      "compilers.yaml": "8cb3a4c0236478f409b9e2d6863143d8867f6d649a6c2ad49b8bd7abc6deb769",
+      "config.yaml": "769564347ec68a34b5da0281186e284d9705150399ab1b18005e05990c6dc748",
+      "environments.yaml": "809f078b3e4625699ee1b7a12eef5a84bf7e879c776ea884cdb29d3ea7cfe8bb",
+      "post-install": "f7dfc15f4b0c46081cc0c10636b60142d8ede9037b7edb5a46c2739edb013235"
+    },
+    "image_id": "5bd76c7a6ca34476",
+    "installed_spack_specs": "spack-dags/empa-spm-native.tsv",
+    "recipe": "../../uenv-recipes/daint/empa-spm-native",
+    "registry_sha256": "5bd76c7a6ca344763da45bae58318a1b71796b88b5e4ff0bba9ff2fd9e388ccd",
+    "spack": {
+      "commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "empa-support/2026.11-native:3077565151": {
+    "embedded_recipe_inputs": {
+      "assets/daint-support.json": "0c9ddcc41aeb879a969f4d865b39cb2dbaecd42fcfbeb87ac2990dd2d791825e",
+      "assets/install-local-runtime.py": "f17385479946e5555cd18b21dc6ef008148d40bfb8d576cb8929e2f94a368c0e",
+      "assets/micromamba.json": "1d522863c51ecf1d28fe4055add7308ca637a125d2061779cd66c4a38306ad2f",
+      "compilers.yaml": "8cb3a4c0236478f409b9e2d6863143d8867f6d649a6c2ad49b8bd7abc6deb769",
+      "config.yaml": "ba1a02ea3349f0dcb488c81899bfcce46f30a97ce90b162b200544532e28752d",
+      "environments.yaml": "2d50d0d8ea5819b42a4a60684b0a6428042baa2f197dc7ecd1a6d79705b0831b",
+      "post-install": "db0e0f0d464f746bb0d96968347907d988a1ff193e35972a483d5b4cf5a91f3e"
+    },
+    "image_id": "11a2a186083457c4",
+    "installed_spack_specs": "spack-dags/empa-support.tsv",
+    "recipe": "../../uenv-recipes/daint/empa-support",
+    "registry_sha256": "11a2a186083457c43dcd31f3c9b3ab980ba8493fb3f1baf227f23f1d7635cfc3",
+    "spack": {
+      "commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "empa-wannier90/4.0.4:3147654994": {
+    "embedded_recipe_inputs": {
+      "compilers.yaml": "8cb3a4c0236478f409b9e2d6863143d8867f6d649a6c2ad49b8bd7abc6deb769",
+      "config.yaml": "1beefcaf741cff8fe4c301e2c3e11e62e7781c0f370f5343017f4a2bf6b3f808",
+      "environments.yaml": "ee1ab8357ae77273aa88ca38f515826c5ab3499df4562f10fef996a700609099",
+      "post-install": "8067774a567555705553440663882e252e7abf8618c7f3aec850f8cbfc686845"
+    },
+    "image_id": "2f537b24373b0d8f",
+    "installed_spack_specs": "spack-dags/empa-wannier90.tsv",
+    "recipe": "../../uenv-recipes/daint/empa-wannier90",
+    "registry_sha256": "2f537b24373b0d8fb32a6f6ded478a4b7e2bcbde5b2937d48b61040abd167959",
+    "spack": {
+      "commit": "2bfcc69fa870d3c6919be87593f22647981b648a",
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "4.1.0-dev",
+    "target": "daint%gh200"
+  },
+  "fulqrum-gpu/1.0.0rc1:b1620add": {
+    "image_id": "e21e1bfa9d5ab429",
+    "local_source_recipe": "../../uenv-recipes/daint/fulqrum-gpu",
+    "registry_sha256": "e21e1bfa9d5ab429d069d3256ef9c20384889605bd38104708dd216e2c13372b",
+    "target": "daint%gh200"
+  },
+  "prgenv-gnu-openmpi/26.3:v1": {
+    "image_id": "163f9629f9a98bc2",
+    "installed_spack_specs": "spack-dags/prgenv-gnu-openmpi.tsv",
+    "registry_sha256": "163f9629f9a98bc2c1da8f0afdc9b8a25705f2a956a9a623796ad0dfc06e7ef2",
+    "spack": {
+      "commit": "v1.1.1",
+      "packages": {
+        "commit": "107d3dbda28f475b2f0f241a407fc92787d821c7",
+        "repo": "https://github.com/spack/spack-packages.git"
+      },
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "7.0.0-dev",
+    "target": "daint%gh200",
+    "upstream_recipe": "https://github.com/eth-cscs/alps-uenv/tree/60229d09e4dc42dab6a57f057445b06a1b2620a9/recipes/prgenv-gnu-openmpi/26.3/gh200"
+  },
+  "quantumespresso/v7.5:v3": {
+    "image_id": "b268239c95d21679",
+    "installed_spack_specs": "spack-dags/quantumespresso.tsv",
+    "registry_sha256": "b268239c95d216796639fb28221a52cf21d841e8a5fd5901030088c211a8c6d2",
+    "spack": {
+      "commit": "releases/v1.2",
+      "packages": {
+        "commit": "badd2122140f3850ac5e57a7ece1e885cc1436ce",
+        "repo": "https://github.com/spack/spack-packages.git"
+      },
+      "repo": "https://github.com/spack/spack.git"
+    },
+    "stackinator_version": "7.0.0-dev",
+    "target": "daint%gh200",
+    "upstream_recipe": "https://github.com/eth-cscs/alps-uenv/tree/60229d09e4dc42dab6a57f057445b06a1b2620a9/recipes/quantumespresso/v7.5/gh200"
+  }
+}

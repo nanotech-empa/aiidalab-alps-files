@@ -1,0 +1,10 @@
+#!/bin/bash
+set -euo pipefail
+export PYTHONNOUSERSITE=1 PYTHONPATH=/user-tools/python
+export LD_LIBRARY_PATH="/user-tools/lib:${LD_LIBRARY_PATH:-}"
+export CUDA_HOME="$(dirname "$(dirname "$(readlink -f /user-environment/env/default/bin/nvcc)")")"
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-1}" OPENBLAS_NUM_THREADS=1
+py=/user-environment/env/default/bin/python3
+driver=/user-tools/bin/fulqrum-run.py
+if [[ "${1:-}" == --help ]]; then exec "$py" -s "$driver" --help; fi
+exec srun --mpi=pmix --ntasks="${SLURM_NTASKS:?}" --cpu-bind=cores --gpus-per-task=1 "$py" -s "$driver" --backend gpu "$@"

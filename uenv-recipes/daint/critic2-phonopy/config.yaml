@@ -1,0 +1,6 @@
+name: critic2
+spack:
+    commit: 2bfcc69fa870d3c6919be87593f22647981b648a
+    repo: https://github.com/spack/spack.git
+store: /user-environment
+description: Provide critic2 package

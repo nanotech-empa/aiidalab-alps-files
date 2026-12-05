@@ -1,0 +1,45 @@
+{
+  "format_version": 1,
+  "parameters": {
+    "model": "mixed_spin_heisenberg_graph_v1",
+    "site_spins": [
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "length": 4,
+    "exchange_edges": [
+      {
+        "i": 1,
+        "j": 2,
+        "J_meV": 1.0
+      },
+      {
+        "i": 2,
+        "j": 3,
+        "J_meV": 1.0
+      },
+      {
+        "i": 3,
+        "j": 4,
+        "J_meV": 1.0
+      }
+    ],
+    "target_twice_sz": 0,
+    "seed": 42,
+    "threading_mode": "blocksparse",
+    "dmrg_cutoff": 1e-10,
+    "spectral_cutoff": 1e-08,
+    "energy_precision_meV": 1e-08,
+    "highest_energy_precision_meV": 1e-07,
+    "initial_linkdim": 4,
+    "excited_states": 0,
+    "excited_state_penalty_meV": 10.0,
+    "temperature_K": 0.1,
+    "symmetry_tolerance": 1e-05,
+    "omega_max_meV": 2.0,
+    "omega_smearing_meV": 0.2,
+    "try_doubleN": false
+  }
+}

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+prefix=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd -P)
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-${OMP_NUM_THREADS:-1}}" OPENBLAS_NUM_THREADS=1
+exec "$prefix/runtime/bin/python" -I "$prefix/libexec/fulqrum-cpu.py" "$@"

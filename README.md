@@ -1,6 +1,8 @@
 # aiidalab-alps-files
 Files needed to set up codes for AiiDAlab on ALPS
 
+For a new cluster installation, start with the [Tigu Spack and Daint uenv recipe index](docs/cluster-recipes.md).
+
 ## Daint and Eiger scratch directories
 
 Daint and Eiger computer definitions use

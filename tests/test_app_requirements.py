@@ -62,7 +62,11 @@ def test_machine_exclusions_and_official_qe_ownership_are_explicit():
                 assert not code["default_calc_job_plugin"].startswith(
                     "quantumespresso."
                 )
-    assert "tigu_module_pythtb" in data["applications"]["pythtb"]["codes"]
+    pythtb_codes = data["applications"]["pythtb"]["codes"]
+    assert {data["codes"][key]["computer"] for key in pythtb_codes} == {
+        "mac-localhost",
+        "tigu-modules",
+    }
     assert data["applications"]["gaussian"]["codes"] == ["tigu_module_gaussian"]
 
 
@@ -78,6 +82,26 @@ def test_qe_properties_keep_pythonjob_and_require_the_host():
                 == "pythonjob.pythonjob"
                 for code in app["codes"]
             )
+
+
+def test_tigu_nanoribbons_reuses_the_qe_registrations():
+    data = catalog()
+    keys = data["applications"]["nanoribbons"]["codes"]
+    shared = {
+        k for k in keys
+        if data["codes"][k]["computer"] == "tigu-modules"
+        and data["codes"][k]["default_calc_job_plugin"].startswith("quantumespresso.")
+    }
+    assert shared == {"tigu_module_qe_" + name for name in ("pw", "pp", "projwfc")}
+    assert shared <= set(data["applications"]["qe"]["codes"])
+    for key in shared:
+        code = data["codes"][key]
+        same_executable = [
+            k for k, other in data["codes"].items()
+            if other["computer"] == code["computer"]
+            and other["filepath_executable"] == code["filepath_executable"]
+        ]
+        assert same_executable == [key]
 
 
 def test_user_settings_do_not_expose_runtime_paths():

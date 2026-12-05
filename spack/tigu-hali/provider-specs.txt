@@ -1,0 +1,12 @@
+empa.cp2k-spm@=2026.2
+empa.wannier90-empa@=4.0.3
+empa.wan2skeaf@=0.2.1
+empa.banduppy-worker@=1.0.0
+empa.qe-pp-python@=3.12
+empa.bader-empa@=1.0.5
+empa.critic2-empa@=1.6
+empa.skeaf-empa@=1.3.0
+empa.ppafm-empa@=0.4.1
+empa.phonopy-empa@=4.10.0
+empa.cubehandler-empa@=2026.11.16
+empa.pythtb-worker@=2.0.2
