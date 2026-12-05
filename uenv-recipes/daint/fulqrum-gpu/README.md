@@ -43,3 +43,36 @@ The batch script called `/user-tools/bin/fulqrum --fcidump A2.FCIDUMP
 --determinants a2-512.npy --roots 2`. Keep the reference inputs in the
 authorized project space. Compare determinants by key before comparing
 CI vector overlaps.
+
+### Rebuild from upstream source
+
+The archived November build used CPython 3.14 from CSCS GNU/Open MPI,
+CUDA sm_90, ILP64 OpenBLAS, CuPy, mpi4py and the PRIMME submodule.
+`sources.json` records the source commit, all recursive gitlinks, exact public
+wheel URLs and SHA-256 digests, and both the conda-forge package hash and the
+extracted OpenBLAS library hash. The included scientific driver matches the
+one used in the original image. Upstream Fulqrum is Apache-2.0. The build
+retains third-party notices and wheel licences. Obtain CUDA and Open MPI from
+the [official CSCS base recipe](https://github.com/eth-cscs/alps-uenv/tree/60229d09e4dc42dab6a57f057445b06a1b2620a9/recipes/prgenv-gnu-openmpi/26.3/gh200).
+Inputs for individual research calculations stay in the project space.
+
+From the catalog checkout, choose a **new private directory** on a build
+filesystem visible from the intended Daint build node. The fetch step needs
+Git, network access and Python ≥3.11. The build step needs the mounted base,
+GCC, CUDA, unzip, tar with zstd, and squashfs-tools. It produces an image
+with the launcher and licences inside. Neither command submits a job.
+
+```bash
+kit="$PWD/uenv-recipes/daint/fulqrum-gpu"
+python3 "$kit/fetch-sources.py" "$BUILD_DIR"
+# At the later build window, in an authorized GH200 build allocation:
+uenv run --view=default 163f9629f9a98bc2 -- bash "$kit/build-source.sh" "$BUILD_DIR"
+```
+
+On 5 December the source fetch and offline verification completed in a clean
+temporary directory. All 2,073 files in the archived source export matched
+the pinned checkout and its submodules. The published wheel digests matched
+the November build inputs; the driver on Edge and in the Daint build tree
+had the same SHA-256. A build from these scripts receives its own checksum and
+requires qualification. The four-GPU result above belongs to the previously
+repacked candidate.

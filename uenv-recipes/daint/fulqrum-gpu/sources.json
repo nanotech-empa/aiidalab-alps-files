@@ -1,0 +1,122 @@
+{
+  "fulqrum": {
+    "repository": "https://github.com/Qiskit/qiskit-fulqrum.git",
+    "commit": "b1620add6aeb511944d7cc22ba0626cabe2764e4",
+    "submodules": {
+      "qiskit-addon-sqd-hpc": "8ede7ac5857166597da01f700c21dbe502509f61",
+      "qiskit-addon-sqd-hpc/deps/boost/assert": "5dcb2af5213ae132b7531e45e7f93258cc33ffd8",
+      "qiskit-addon-sqd-hpc/deps/boost/config": "bf8c8bd7960cd8505210838f86bd28fb4fb71071",
+      "qiskit-addon-sqd-hpc/deps/boost/container_hash": "5d8b8ac2b9d9d7cb3818f88fd7e6372e5f072ff5",
+      "qiskit-addon-sqd-hpc/deps/boost/core": "a128501403c08d70475cc87c4e511b59744b1aa1",
+      "qiskit-addon-sqd-hpc/deps/boost/describe": "b64177c39f929998e3a145992d0328712e095c29",
+      "qiskit-addon-sqd-hpc/deps/boost/dynamic_bitset": "b96250c3c66d310b51555fbf532245c47d71c1b9",
+      "qiskit-addon-sqd-hpc/deps/boost/integer": "0fefe9831abf014d3a7da7172755aae0f54e85f0",
+      "qiskit-addon-sqd-hpc/deps/boost/move": "40d2be68bae9acfb4f165cdaab0a4246c5af5485",
+      "qiskit-addon-sqd-hpc/deps/boost/mp11": "2fb81c24534663a99f9570b99a3c748393a23dba",
+      "qiskit-addon-sqd-hpc/deps/boost/static_assert": "9a6a86efc8dea37083ed1a78fb0998673517cf4e",
+      "qiskit-addon-sqd-hpc/deps/boost/throw_exception": "f3d4d55f52894fda75ef2915dc122e3133b97b45",
+      "qiskit-addon-sqd-hpc/deps/boost/type_traits": "67a6c32499866ea4485e249e8e406fb1348eb5d2",
+      "qiskit-addon-sqd-hpc/deps/doctest": "1da23a3e8119ec5cce4f9388e91b065e20bf06f5",
+      "qiskit-addon-sqd-hpc/deps/nanobench": "a5a50c2b33eea2ff1fcb355cacdface43eb42b25",
+      "third-party/doctest": "d44d4f6e66232d716af82f00a063759e9d0e50d6",
+      "third-party/primme": "aa98cd27c13b2dbd41daa25d574c8837b0779a11"
+    }
+  },
+  "python_wheels": [
+    {
+      "file": "cuda_pathfinder-1.9.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/62/8e/e6101ff068e7e78b362879ffc0c7cbfe68c9742943c9b034f009fe19f88f/cuda_pathfinder-1.9.1-py3-none-any.whl",
+      "sha256": "b743c132f90ad2d1e71d43fd28f31ebcde518f943e50fd44aca62b2a80d5230d"
+    },
+    {
+      "file": "cupy_cuda13x-14.2.0-cp314-cp314-manylinux2014_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/e5/70/8c80c9e7010193afed8ccb7110d6173aa23bf3a6ce2fc2450244b0fa50a1/cupy_cuda13x-14.2.0-cp314-cp314-manylinux2014_aarch64.whl",
+      "sha256": "7ac57c4e16c62f265b5ecc2b45d6bbafe9dc70a99b849ed6cfb8d16f32204589"
+    },
+    {
+      "file": "cython-3.3.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/2a/1b/0ca909cb2d36b1e66d5bcd0bd2eac3f492da8c5b17513835bb7f691d4955/cython-3.3.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "sha256": "53234bb85a21f3735ed42c787cf5db3cc74b115943a3c46f81567140a48b9a89"
+    },
+    {
+      "file": "h5py-3.16.0-cp314-cp314-manylinux_2_28_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/58/a5/4964bc0e91e86340c2bbda83420225b2f770dcf1eb8a39464871ad769436/h5py-3.16.0-cp314-cp314-manylinux_2_28_aarch64.whl",
+      "sha256": "e2c04d129f180019e216ee5f9c40b78a418634091c8782e1f723a6ca3658b965"
+    },
+    {
+      "file": "mpi4py-4.1.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/87/a8/ad5e925da9de402704ecfe8715348b068fb0b65059109c65dafb111f95e4/mpi4py-4.1.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "sha256": "7cbf982d3425fd06890fbcff79ba19a7435e93bc74e5711ca8ac0b64d0c3ece9"
+    },
+    {
+      "file": "numpy-2.5.5-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/26/5b/5cd4b88a64bb57ca6d3bd6a9e057db445544a2179a2ebf985660e0454648/numpy-2.5.5-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+      "sha256": "cc6eb7502facce90349b4097a26821af224aaa0ab36e78304711cdb544352882"
+    },
+    {
+      "file": "orjson-3.13.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/04/0f/36fdfb32ad1852997bac00e3ce52c7888d8a1094ba9dcdcbb22fcc6b953a/orjson-3.13.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+      "sha256": "c749ab3ac30b5ab1ffb7677f8b92eacfdfdc5260210baa398f845bc3714c05d8"
+    },
+    {
+      "file": "packaging-26.4-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl",
+      "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+    },
+    {
+      "file": "psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/63/65/37648c0c158dc222aba51c089eb3bdfa238e621674dc42d48706e639204f/psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "sha256": "b0726cecd84f9474419d67252add4ac0cd9811b04d61123054b9fb6f57df6e9e"
+    },
+    {
+      "file": "pyscf-2.15.1-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/d8/c6/dea3fbe26d4ae50780d1a464e13d8a3bc462a62fa3757313096700bd6cd7/pyscf-2.15.1-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+      "sha256": "3c174e139b8a4d7bc04d90b981d99eef8c64b00626a50354c2898c8cf774d427"
+    },
+    {
+      "file": "scipy-1.18.1-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/0b/56/030af62bea3cf878e0028515dff78c123b01633606a879b63f42d2db99cc/scipy-1.18.1-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+      "sha256": "2d3ab0e8c69a17dd3559eab8cbb88f258e285c94d572c2719033f90f83290c89"
+    },
+    {
+      "file": "setuptools-84.2.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ef/55/6dc6d6bb953bdfc52519a0059592c52b6e3b8ad51cf8256dffceb55b0610/setuptools-84.2.1-py3-none-any.whl",
+      "sha256": "ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2"
+    },
+    {
+      "file": "wheel-0.48.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/2e/29/69cfbb602cd91690c55d38ba9fe53e6a7e76a6fa647bf38f19c138d25449/wheel-0.48.0-py3-none-any.whl",
+      "sha256": "3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab"
+    },
+    {
+      "file": "pip-26.3-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/07/25/ee8c38ae72d66b844ce8eb9711ba905dba21ca1a8a0c960057c41cd23337/pip-26.3-py3-none-any.whl",
+      "sha256": "f3b60b20ffaadd4415ed7957212a38ac63fa4c5fa375bd0f4a797777940fad13"
+    }
+  ],
+  "openblas": {
+    "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libopenblas-ilp64-0.3.34-pthreads_hea1b552_0.conda",
+    "sha256": "053d7f3f54c47c91495b82401b54e65b5994149fb70f1aa8b87d724c71ab743c",
+    "library": "libopenblas64_p-r0.3.34.so",
+    "library_sha256": "817a80de96cd735bff41b70726aa6c3c41e85b30a788248189bb117c5b11bb48"
+  },
+  "driver_sha256": "4225fe072974d88c91784faec5df936b331e8d915b24bfe573797a14f463cf5b",
+  "base_image": {
+    "label": "prgenv-gnu-openmpi/26.3:v1",
+    "id": "163f9629f9a98bc2",
+    "registry_sha256": "163f9629f9a98bc2c1da8f0afdc9b8a25705f2a956a9a623796ad0dfc06e7ef2"
+  },
+  "archived_inputs": {
+    "build-gpu.sh": "77bd53b763065b1827c852b845a080dbf16668a14ab5b7ebd6b8ef243fc8349d",
+    "finish-gpu.sh": "2126f39c2fa2c73caee7b0d6a38cf440827da51f2416b5dd8fc928288a6ef740",
+    "stage.py": "3cb27cdb9f373532d2b9a4dad05794f0de940ce9bbf3a710359b3ebc6bee6781",
+    "fetch-wheels.sh": "2b5a81637f26eb8d6f33f026cb3d448301e5c1ed64853fb57bb303e2cf4cf85c",
+    "fulqrum-src.tar.gz": "6403dae13584e6d4ae283962f3e5bf4d56c51a2e1d9dd1a690f1e8d402640cd0",
+    "env.json": "9b89c6492b91f130dd294ab2d3be8e2b333c84f1ae7f630d7a9b574d854b3b0d"
+  },
+  "historical_outputs": {
+    "built_wheel_sha256": "8726ab3e19cb90aff515aa9d6088574b632a12ef43b17a87458624a963940f6d",
+    "original_squashfs_sha256": "4c176feb17de927a5e32c56dd611a1d0e3decfd21a2b357ccfc5ea7925a12c36",
+    "qualified_group_squashfs_sha256": "f17b2dd165e79ff736e58cdbc6b9b7df2bd0c4bca19405ea222cdce27f28dc3f"
+  }
+}

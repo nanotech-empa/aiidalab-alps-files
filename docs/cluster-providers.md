@@ -132,3 +132,10 @@ that plan on the shared site is pending. The [Edge browser protocol](https://git
 was exercised on four GH200s in 5536952. Service promotion and a pull and run
 by a second entitled account remain pending. Hali hardware, access, shared
 mounts and site ORCA/Gaussian licences require Sasha's confirmation.
+
+## Daint rebuild sources recovered on 5 December
+
+The [image source record](../uenv-sources/daint/README.md) maps each inspected
+tag to its recipe and installed package versions. It includes the historical
+Phonopy provider, the Fulqrum GPU source build and the source-only PythTB
+candidate. This inspection read registry metadata and archived files.

@@ -1,0 +1,3 @@
+# SHA256 URL
+f4577a54fa81cf308550dd3df211643ddb64f1c4b1f622ed8fc5cc70ebdae1c6 https://files.pythonhosted.org/packages/b1/75/396e241d8714de9a7643199528c0f4a1f8c1cc1152d22b51a16fef30031e/pythtb-2.0.2.tar.gz
+ef4e2caa38169e3fbbc4164764a060d1877a6692519a4bed82521328eeb0d9aa https://files.pythonhosted.org/packages/aa/36/cfe17324ea701d2caa479f25b134c54aeb36998443fd88c13e4f1af06f52/ase-3.29.0.tar.gz

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+py=/user-environment/env/default/bin/python
+prefix=/user-environment/native/pythtb
+catalog=078ede3209e5f6c9f0f0b24b47c538e05888de41
+frontend=28b46a7907956c861e693ad4f8065726b66abe4f
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+cd "$stage"
+fetch() {
+    curl --fail --location --retry 2 --output "$1.tgz" "https://codeload.github.com/nanotech-empa/$1/tar.gz/$2"
+    printf '%s  %s.tgz\n' "$3" "$1" | sha256sum -c -
+}
+fetch aiidalab-alps-files "$catalog" a9ef6d5e731e34268ef97e9bedae0c6036dd31ec545f00439d9279a069bcc170
+fetch aiidalab-tb "$frontend" 45a46b54d559d971d0f5bf6ab9883132c73953990eca37a304b216157f74d393
+tar -xzf aiidalab-alps-files.tgz --strip-components=1 \
+    aiidalab-alps-files-"$catalog"/scripts/{apply-local-pythtb,prepare-pythtb-runtime,make-pythtb-worker,install-local-runtime}.py \
+    aiidalab-alps-files-"$catalog"/runtime-recipes/pythtb-2.0.2-cp312-aarch64.json
+tar -xzf aiidalab-tb.tgz --strip-components=1 \
+    aiidalab-tb-"$frontend"/aiidalab_tb/{__init__,model,numerics,remote_worker,native_driver,remote_wannier,wannier,wannier_io}.py \
+    aiidalab-tb-"$frontend"/{worker/pyproject.toml,setup.cfg}
+export PYTHONNOUSERSITE=1 PYTHONPATH="$stage" OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+"$py" scripts/apply-local-pythtb.py --prefix "$prefix" \
+    --recipe runtime-recipes/pythtb-2.0.2-cp312-aarch64.json --execute
+# Keep the upstream worker's author and licence declaration alongside the installation.
+install -D -m 644 worker/pyproject.toml "/user-environment/share/pythtb-source/worker/pyproject.toml"
+install -D -m 644 setup.cfg "/user-environment/share/pythtb-source/setup.cfg"
+while read -r digest url; do
+    [[ "$digest" == "#" ]] && continue
+    file=${url##*/}
+    curl --fail --location --retry 2 --output "$file" "$url"
+    printf '%s  %s\n' "$digest" "$file" | sha256sum -c -
+    install -m 644 "$file" "/user-environment/share/pythtb-source/$file"
+done < /user-environment/meta/recipe/corresponding-sources.txt
