@@ -41,3 +41,27 @@ spack:
                     autoload: none
                 orca-helpers:
                     autoload: none
+                cp2k-spm:
+                    autoload: none
+                wannier90-empa:
+                    autoload: none
+                wan2skeaf:
+                    autoload: none
+                banduppy-worker:
+                    autoload: none
+                qe-pp-python:
+                    autoload: none
+                bader-empa:
+                    autoload: none
+                critic2-empa:
+                    autoload: none
+                skeaf-empa:
+                    autoload: none
+                ppafm-empa:
+                    autoload: none
+                phonopy-empa:
+                    autoload: none
+                cubehandler-empa:
+                    autoload: none
+                pythtb-worker:
+                    autoload: none

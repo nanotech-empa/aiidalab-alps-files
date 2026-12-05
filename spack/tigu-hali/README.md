@@ -49,7 +49,8 @@ cp "$kit"/{spack.yaml,check-host.py,si.scf.in,verify-qe.sh,verify-qe-prefix.py,q
 cp -R "$kit/spack_repo" "$EMPA_ENV/"
 cp "$kit"/{verify-quantum-energy.py,verify-fulqrum.py,verify-block2.py} "$EMPA_ENV/"
 cp "$kit"/{verify-itensor.py,verify-orca-character.py} "$EMPA_ENV/"
-cp -R "$kit"/{block2-check,itensor-check} "$EMPA_ENV/"
+cp -R "$kit"/{block2-check,itensor-check,provider-check} "$EMPA_ENV/"
+cp "$kit"/{provider-specs.txt,verify-provider.py,verify-provider-module.sh} "$EMPA_ENV/"
 git rev-parse HEAD > "$EMPA_ENV/catalog-revision.txt"
 ```
 
@@ -382,8 +383,44 @@ pw2wannier90). The inventory gives the plugin identifiers for extending that
 provider after shared-prefix acceptance. Reuse each Code for all consumers;
 preserve older provenance-linked Codes when changing the executable provider.
 
-Further Spack recipes are qualified one family at a time. The existing
-[versioned Tigu runtime recipes](../../runtime-recipes/tigu/) and
-[administrator instructions](../../docs/tigu-modules-for-administrator.md)
-record the inputs for CP2K, the SPM tools and the remaining workers. Their existing qualification is specific
-to those builds and does not qualify a future Spack build or Hali.
+## Scientific app providers
+
+The twelve roots in [provider-specs.txt](provider-specs.txt) use the catalog's
+checksum-pinned Tigu runtime inputs. Each root publishes its own module.
+PythonJob and BandUPpy each have an explicitly named Python executable.
+Load a single scientific module in a clean job environment. For CP2K use
+`cp2k-mpirun` from its module to run `cp2k.psmp` across ranks, and keep the
+module's `CP2K_DATA_DIR`. Its MPI is Open MPI 5.0.11. For AiiDA's
+`phonopy.phonopy` plugin use `bin/phonopy-aiida`, which passes the plugin's
+configuration and structural YAML to Phonopy 4. The module also exports
+`phonopy` and `phonopy-init`.
+
+Sasha adds each desired spec on the glibc 2.31 build server after creating
+the versioned environment above. Repeat the following block for each line of
+the list. Site Python 3.12 used by the virtual environments must be available
+at its installed absolute path on both execution hosts. Keep the completed
+store, modulefiles and lockfile together.
+
+```bash
+cd "${EMPA_ENV:?}"
+spec=empa.cp2k-spm@=2026.2
+sp=("${SPACK_ROOT:?}/bin/spack" -e "$EMPA_ENV")
+"${sp[@]}" add "$spec"
+"${sp[@]}" concretize
+"${sp[@]}" install --use-buildcache=never "$spec"
+"${sp[@]}" module tcl refresh -y
+```
+
+On an allocated compute node, choose `SITE=tigu` or `SITE=hali` and a **new**
+receipt directory. Run the check in a fresh shell for each provider. It checks
+the command selected by the module against the actual Spack prefix, exercises
+the app-facing executable and records the concrete spec and numerical result.
+
+```bash
+bash "$EMPA_ENV/verify-provider-module.sh" "$SITE" "$spec" "receipt-$SITE-${spec%%@*}"
+```
+
+The [acceptance register](../../docs/cluster-providers.md#december-5-compute-node-acceptance)
+lists each scientific check and the outstanding site work. Sasha returns one
+receipt per provider and host plus the approved paths. Use these when binding
+AiiDA Codes on Tigu; repeat on Hali under its own access policy.

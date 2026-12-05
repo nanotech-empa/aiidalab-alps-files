@@ -1,6 +1,6 @@
 # Cluster providers and acceptance
 
-Status on 4 December 2026. Existing Tigu modules were inspected under an
+Initial inventory on 4 December 2026. See the [5 December results](#december-5-compute-node-acceptance) below. Existing Tigu modules were inspected under an
 ordinary account. A successful job there establishes the capability of that
 installation. Sasha owns the new Spack server, shared paths, module publication
 and access permissions. Each shared provider needs a compute-node receipt on
@@ -76,3 +76,59 @@ Daint job used 1,746,102 determinants and returned a residual of 8.0e-10 Ha
 original controlled reference data for site requalification. Keep research
 inputs outside the software distribution. The current CPU and GPU launcher and
 driver hashes matched their archived files when checked on both hosts.
+
+## December 5 compute-node acceptance
+
+An ordinary account built twelve additional Spack 1.2.2 roots under a private
+QA prefix on Tigu (jobs 16109, 16116 and 16119). In job 16120 each generated
+Tcl module was loaded in its own shell, the executable was checked against
+that root and all twelve probes passed. Job 16125 instantiated the final recipes.
+Job 16126 repeated all twelve checks using the exact handover command and wrote
+a host, concrete spec, module name and numerical result for each provider.
+Job 16127 concretized all 19 roots together, including QE. The build baseline was Linux x86-64-v3,
+glibc 2.31. Run [the same tests](../spack/tigu-hali/README.md#scientific-app-providers)
+on the final Tigu mount and independently on Hali. The full application workflow
+was exercised for the ITensor and PDOS cases below; the table records the exact
+scope of the other checks.
+
+| Provider | Compute-node result |
+| --- | --- |
+| CP2K 2026.2 and SPM tools | H₂ PBE, DZVP-MOLOPT-GTH, GTH-PBE-q1, two Open MPI 5.0.11 ranks, −1.165892755244394 Ha. Checked BASIS_MOLOPT, POTENTIAL and dftd3.dat. STM, overlap from wavefunctions, sparse overlap and unfolding each passed their command-line startup check. |
+| Wannier90 4.0.3 | GaAs 2×2×2 preprocessing produced the neighbour list. Verified the matching MPI launcher version. |
+| wan2skeaf 0.2.1 | Converted a synthetic periodic band to BXSF and computed its Fermi energy. |
+| BandUPpy 1.0.0 | Loaded the isolated interpreter and constructed an identity-supercell unfolding object. |
+| QE-PP PythonJob | Serialized and deserialized a callable with cloudpickle, imported VolumetricData and reduced a constant 6³ volume to 3³ with its value preserved. |
+| Bader 1.0.5 | Integrated a synthetic Gaussian cube, 5.5677 electrons. |
+| Critic2 1.6 | Read the crystal and density from the cube and completed its command file. |
+| SKEAF 1.3.0 | Read the plugin-format configuration with `-rdcfg` and found a finite extremal orbit (180.1842 kT) on the test band. |
+| PPAFM 0.4.1 | Checked four command interfaces and the shell launcher, then generated a finite, nonconstant LJ force grid. A second run (16121) independently returned 729 stored grid values. |
+| Phonopy 4.10.0 | The AiiDA plugin supplies positional `aiida.in`. The new `phonopy-aiida` adapter passes it as a configuration file and supplies `phonopy.yaml`. With the two-atom force-constants fixture, three Γ modes were below 1e-7 THz in magnitude, and the other three were 4.1718111812 THz. |
+| CubeHandler at 245db38 | Rendered a Gaussian cube to a nonuniform 320×320 PNG without a display. The tested launcher provisions a private writable XDG runtime directory for Mesa in a batch job. |
+| PythTB 2.0.2 worker | Verified the frontend-matched engine fingerprint, solved a two-carbon dimer and checked both eigenvalues (−2.7 and +2.7 eV). |
+
+**QE registration accounting.** The reviewed QE 7.5 distribution manifest has
+103 QE-owned programs, 15 of which have an AiiDAlab-QE entry point. The current
+Tigu catalog exposes five: pw, pp, projwfc, dos and pw2wannier90. The remaining
+ten are cp, epw, hp, matdyn, neb, open_grid, ph, pw2gw, q2r and xspectra.
+A query of the Edge profile found none of the 15 on its Tigu computers. In the
+tested Edge interpreter the EPW and HP CalcJob entry points were absent. Check
+their plugins before offering those Codes. The old Tigu QE prefix contained all
+103 files and its two-rank Si job was 16076. The shared Spack QE prefix still
+needs the distribution, MPI and SCF checks on the final installation. The
+three shared keys for Nanoribbons remain pw, pp and projwfc. Daint uses the
+same keys as AiiDAlab-QE per [catalog #19](https://github.com/nanotech-empa/aiidalab-alps-files/pull/19).
+
+**App acceptance.** Edge's Model Hamiltonians GUI submitted the four-site
+calculation 29f561fa-77cd-4573-9c42-38acf4714368. Tigu jobs 16106–16108
+finished successfully. Search reopened the result and the site spectra
+export matched the Daint reference for all 200 amplitudes within 1.89e-15.
+ORCA's GUI reopened the H₂ workflow a89e163a-3e40-41e8-b747-3cec2bba06f6,
+displayed the atom-resolved PDOS and exported the H1 projections. Both used
+the dedicated QA computer. The current release of Setup offered the two
+ITensor registrations on its separate target, `tigu-modules_free`. Applying
+that plan on the shared site is pending. The [Edge browser protocol](https://github.com/nanotech-empa/openbis-local-microscopy/pull/21) records the Setup versions, computer labels, selections and exports.
+
+**Daint GPU distribution.** The [group image and launcher procedure](../uenv-recipes/daint/fulqrum-gpu/README.md)
+was exercised on four GH200s in 5536952. Service promotion and a pull and run
+by a second entitled account remain pending. Hali hardware, access, shared
+mounts and site ORCA/Gaussian licences require Sasha's confirmation.

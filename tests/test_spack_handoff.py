@@ -173,3 +173,47 @@ def test_itensor_reference_compares_spectral_values_and_grid():
     changed.pop(key)
     with pytest.raises(ValueError, match="grid differs"):
         verify["compare_spectra"](changed, reference)
+
+
+def test_site_provider_roots_have_independent_modules_and_pinned_inputs():
+    import ast
+
+    specs = (KIT / "provider-specs.txt").read_text().splitlines()
+    assert len(set(specs)) == len(specs) == 12
+    modules = yaml.safe_load((KIT / "spack.yaml").read_text())["spack"]["modules"][
+        "default"
+    ]["tcl"]
+    for spec in specs:
+        name, version = spec.removeprefix("empa.").split("@=")
+        package = (
+            KIT / "spack_repo/empa/packages" / name.replace("-", "_") / "package.py"
+        )
+        cls = next(
+            node
+            for node in ast.parse(package.read_text()).body
+            if isinstance(node, ast.ClassDef)
+        )
+        attrs = {
+            node.targets[0].id: ast.literal_eval(node.value)
+            for node in cls.body
+            if isinstance(node, ast.Assign)
+        }
+        lock = json.loads(
+            (
+                KIT.parents[1] / "runtime-recipes/tigu" / (attrs["recipe"] + ".json")
+            ).read_text()
+        )
+        assert lock["architecture"] == "x86_64"
+        assert cls.bases[0].id == (
+            "CondaRuntime" if lock["kind"] == "conda" else "CatalogRuntime"
+        )
+        assert modules[name]["autoload"] == "none"
+        pin = next(
+            node.value
+            for node in cls.body
+            if isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Call)
+            and node.value.func.id == "version"
+        )
+        assert pin.args[0].value == version
+        assert len(pin.keywords[0].value.value) == 40
