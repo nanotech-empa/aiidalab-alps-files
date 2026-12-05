@@ -54,24 +54,13 @@ At a later build window, the same command with `--execute` requests a new
 service build. Compare the resulting spec list with the recorded TSV and
 qualify it before changing a catalog registration.
 
-## Fulqrum GPU and PythTB
+## Fulqrum GPU
 
 The [Fulqrum GPU source kit](../../uenv-recipes/daint/fulqrum-gpu) stages the
 public dependencies and builds the CUDA/PRIMME wheel against the identified
 CSCS GNU/Open MPI image. The wheel, original filesystem and qualified group
 candidate have separate historical checksums. A new build requires its own
 qualification and a service owner to grant group access.
-
-The [PythTB candidate](../../uenv-recipes/daint/empa-pythtb) uses the same
-worker revision as Tigu. It stages eight modules from the public MIT-declared
-worker and the existing catalog's SHA-256-pinned Python 3.12 ARM64 runtime.
-The build saves the upstream author and licence declarations with the
-software and retains the verified PythTB (GPL-3.0-or-later) and ASE
-(LGPL-2.1-or-later) source archives. Its launcher will be
-`/user-environment/native/pythtb/bin/empa-tb-worker`. To inspect the plan
-use the command above with the PythTB recipe and label
-`empa-pythtb/2.0.2@daint%gh200`. There is no Daint build, service tag or Code
-for this candidate yet.
 
 ORCA and Gaussian remain licensed Tigu site installations. Their vendor
 artifacts are outside this source collection.

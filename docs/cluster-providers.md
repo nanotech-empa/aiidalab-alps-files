@@ -87,7 +87,8 @@ Job 16126 repeated all twelve checks using the exact handover command and wrote
 a host, concrete spec, module name and numerical result for each provider.
 Job 16127 concretized all 19 roots together, including QE. The build baseline was Linux x86-64-v3,
 glibc 2.31. Run [the same tests](../spack/tigu-hali/README.md#scientific-app-providers)
-on the final Tigu mount and independently on Hali. The full application workflow
+on the final Tigu mount. Repeat the checks for Hali-supported providers on Hali.
+PythTB runs on Tigu and localhost only. The full application workflow
 was exercised for the ITensor and PDOS cases below; the table records the exact
 scope of the other checks.
 
@@ -137,5 +138,5 @@ mounts and site ORCA/Gaussian licences require Sasha's confirmation.
 
 The [image source record](../uenv-sources/daint/README.md) maps each inspected
 tag to its recipe and installed package versions. It includes the historical
-Phonopy provider, the Fulqrum GPU source build and the source-only PythTB
-candidate. This inspection read registry metadata and archived files.
+Phonopy provider and the Fulqrum GPU source build. This inspection read
+registry metadata and archived files.

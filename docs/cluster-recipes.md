@@ -17,7 +17,7 @@ Choose the provider in the column for the computer that will run the calculation
 | Model Hamiltonians ground states and spectra | `itensor-spin` includes Julia 1.12.6 and the pinned ITensor engine for both drivers. Small NumPy exact-diagonalization cases run inside the app. | `empa-itensor/4f7f2f96:3152375094`, default view. The [shared image recipe](https://github.com/nanotech-empa/aiidalab-alps-files/tree/591495b54d04ebd77d9a16b91e10f5b3d6ffdaac/uenv-recipes/daint/empa-itensor) and both Code definitions are in [catalog PR 17](https://github.com/nanotech-empa/aiidalab-alps-files/pull/17). |
 | ORCA engine, plot/JSON, analysis and storage | Site ORCA 6.1.1 includes `orca_plot` and `orca_2json`. Use its matching Open MPI 4.1.1. Spack supplies `orca-character`, `orca-helpers` (storage and Dyson) and the rendering provider above. | The catalog has no licensed ORCA engine on Daint. The independent Block2 and quantum-energy workers are available there. |
 | Gaussian | Site Gaussian 16. The [administrator guide](tigu-modules-for-administrator.md) covers its module and the licensed ORCA stack. | Outside the configured Daint targets. |
-| PythTB models, orbitals and Wannier functions | `pythtb-worker` 2.0.2. The builder needs read access to the pinned AiiDAlab-TB frontend source. | A [Daint build recipe](../uenv-recipes/daint/empa-pythtb) is available for the same worker. Building the image and registering a Daint Code are pending. |
+| PythTB models, orbitals and Wannier functions | `pythtb-worker` 2.0.2. The builder needs read access to the pinned AiiDAlab-TB frontend source. | Outside scope. Run PythTB on Tigu or [localhost](runtime-installation.md). |
 
 ## Tigu shared installation
 

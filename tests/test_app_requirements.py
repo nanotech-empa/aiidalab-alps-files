@@ -62,7 +62,11 @@ def test_machine_exclusions_and_official_qe_ownership_are_explicit():
                 assert not code["default_calc_job_plugin"].startswith(
                     "quantumespresso."
                 )
-    assert "tigu_module_pythtb" in data["applications"]["pythtb"]["codes"]
+    pythtb_codes = data["applications"]["pythtb"]["codes"]
+    assert {data["codes"][key]["computer"] for key in pythtb_codes} == {
+        "mac-localhost",
+        "tigu-modules",
+    }
     assert data["applications"]["gaussian"]["codes"] == ["tigu_module_gaussian"]
 
 

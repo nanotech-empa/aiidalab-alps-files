@@ -422,5 +422,6 @@ bash "$EMPA_ENV/verify-provider-module.sh" "$SITE" "$spec" "receipt-$SITE-${spec
 
 The [acceptance register](../../docs/cluster-providers.md#december-5-compute-node-acceptance)
 lists each scientific check and the outstanding site work. Sasha returns one
-receipt per provider and host plus the approved paths. Use these when binding
-AiiDA Codes on Tigu; repeat on Hali under its own access policy.
+receipt per supported provider and host plus the approved paths for registering
+AiiDA Codes. Run the PythTB cluster check on Tigu only. Its other supported
+target is [localhost](../../docs/runtime-installation.md).
