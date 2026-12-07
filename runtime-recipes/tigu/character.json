@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "kind": "venv",
+  "architecture": "x86_64",
+  "python": [
+    3,
+    12
+  ],
+  "id": "orca-character-cp312-x86_64",
+  "artifacts": [
+    {
+      "name": "numpy",
+      "version": "2.5.2",
+      "url": "https://files.pythonhosted.org/packages/3a/5f/62d28cf019460c7f1394105b4d49d9911a9c444cb77ab0bd95a204c5a6de/numpy-2.5.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "3cdec01fa790a186d430433fdd4d4ffb70eed6f0eeb4bf05c8dbe2dce0a9bcb8"
+    }
+  ],
+  "launchers": {
+    "bin/orca-character": "#!/bin/sh\nif [ \"$#\" -ne 1 ] || [ \"$1\" != orbital_character.py ] || [ ! -f orbital_character.py ]; then\n    echo \"Usage: orca-character orbital_character.py\" >&2\n    exit 2\nfi\nexport OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1\nexec @PREFIX@/bin/python -I orbital_character.py\n"
+  },
+  "executables": [
+    "bin/orca-character"
+  ],
+  "checks": [
+    [
+      "@PREFIX/bin/python",
+      "-I",
+      "-c",
+      "import numpy as np; assert np.isclose(np.linalg.norm([3., 4.]), 5.)"
+    ],
+    [
+      "@PREFIX/bin/python",
+      "-m",
+      "pip",
+      "check"
+    ]
+  ],
+  "code_extras": {
+    "aiidalab_orca_role": "orbital_character"
+  }
+}

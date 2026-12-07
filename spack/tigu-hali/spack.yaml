@@ -1,0 +1,67 @@
+---
+spack:
+    specs:
+        - quantum-espresso@=7.5+mpi build_system=cmake ^openmpi@=5.0.10
+    view: false
+    repos:
+        empa: $env/spack_repo/empa
+        builtin:
+            git: https://github.com/spack/spack-packages.git
+            commit: 3ebd010da9b44edbfd14adc1f08d2c1a129e3f6a
+    packages:
+        all:
+            require: [target=x86_64_v3]
+    concretizer:
+        unify: true
+        reuse: false
+    config:
+        install_tree:
+            root: $env/store
+    modules:
+        default:
+            enable: [tcl]
+            arch_folder: false
+            roots:
+                tcl: $env/modulefiles
+            tcl:
+                projections:
+                    all: empa/{name}/{version}
+                hash_length: 7
+                all:
+                    autoload: direct
+                quantum-energy:
+                    autoload: none
+                fulqrum-cpu:
+                    autoload: none
+                block2-dmrg:
+                    autoload: none
+                itensor-spin:
+                    autoload: none
+                orca-character:
+                    autoload: none
+                orca-helpers:
+                    autoload: none
+                cp2k-spm:
+                    autoload: none
+                wannier90-empa:
+                    autoload: none
+                wan2skeaf:
+                    autoload: none
+                banduppy-worker:
+                    autoload: none
+                qe-pp-python:
+                    autoload: none
+                bader-empa:
+                    autoload: none
+                critic2-empa:
+                    autoload: none
+                skeaf-empa:
+                    autoload: none
+                ppafm-empa:
+                    autoload: none
+                phonopy-empa:
+                    autoload: none
+                cubehandler-empa:
+                    autoload: none
+                pythtb-worker:
+                    autoload: none

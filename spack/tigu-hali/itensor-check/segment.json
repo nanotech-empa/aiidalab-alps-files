@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "segment_index": 0,
+  "parameters": {
+    "backend": "streaming",
+    "threading_mode": "blocksparse",
+    "chebyshev_convention": "chebyshev-2n-minus-1-v2",
+    "checkpoint_every": 4,
+    "heartbeat_every": 4
+  },
+  "layout": {
+    "nodes": 1,
+    "processes_per_node": 1,
+    "threads_per_process": 2,
+    "internal_stop_seconds": 1800
+  },
+  "workers": 1,
+  "ground_state": "gs_checkpoint.jld2",
+  "output_state": "state",
+  "status_file": "segment_status.json",
+  "summary_file": "segment_summary.json"
+}
