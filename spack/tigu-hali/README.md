@@ -51,6 +51,7 @@ cp "$kit"/{verify-quantum-energy.py,verify-fulqrum.py,verify-block2.py} "$EMPA_E
 cp "$kit"/{verify-itensor.py,verify-orca-character.py} "$EMPA_ENV/"
 cp -R "$kit"/{block2-check,itensor-check,provider-check} "$EMPA_ENV/"
 cp "$kit"/{provider-specs.txt,verify-provider.py,verify-provider-module.sh} "$EMPA_ENV/"
+cp -R "$kit/tigu-site" "$EMPA_ENV/"
 git rev-parse HEAD > "$EMPA_ENV/catalog-revision.txt"
 ```
 
@@ -361,14 +362,11 @@ export and can run before site ORCA is available.
 
 ## Tigu site software and AiiDA handover
 
-On Tigu reuse the site's ORCA 6.1.1 at `/store/amsp/ORCA_6_1_1`, its
-Open MPI 4.1.1 at `/opt/openmpi-4.1.1`, and Gaussian at `/opt/g16_avx2/g16`.
-Use a fresh job environment per code so that QE's MPI and ORCA's MPI stay
-separate. If site modules are needed, the [existing administrator
-installer](../../docs/tigu-modules-for-administrator.md) has separate
-`--families orca` and `--families gaussian` selections. Give these a
-Tigu-specific module tree. Before enabling either on Hali, Sasha confirms
-licensing, user access, actual installation paths and the matching MPI there.
+After preparing the shared environment, run the [Tigu licensed software
+recipe](tigu-site/README.md) on Tigu. It places the existing ORCA 6.1.1
+and Gaussian 16 distributions in versioned site directories and generates
+two Tcl modules from a separate Spack environment. ORCA uses Tigu's Open MPI
+4.1.1. Hali needs its own access and licence confirmation.
 
 Sasha returns the approved mounts, the module name and initialization command,
 `spack.lock`, `build-specs.txt`, the two prefix files, and each host's receipt.

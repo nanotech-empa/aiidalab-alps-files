@@ -1,0 +1,46 @@
+spack:
+  specs: [empa.tigu-orca@=6.1.1, empa.tigu-gaussian@=16]
+  view: false
+  repos:
+    empa: @EMPA_REPO@
+    builtin:
+      git: https://github.com/spack/spack-packages.git
+      commit: 3ebd010da9b44edbfd14adc1f08d2c1a129e3f6a
+  concretizer:
+    reuse: false
+    unify: true
+  packages:
+    all:
+      buildable: false
+    tigu-orca:
+      externals:
+      - spec: tigu-orca@=6.1.1 target=x86_64_v3
+        prefix: @ORCA@
+        dependencies:
+        - id: tigu-orca-mpi
+          deptypes: [run]
+    openmpi:
+      externals:
+      - spec: openmpi@=4.1.1
+        prefix: @MPI@
+        id: tigu-orca-mpi
+    tigu-gaussian:
+      externals:
+      - spec: tigu-gaussian@=16 target=x86_64_v3
+        prefix: @GAUSSIAN@
+  config:
+    install_tree:
+      root: $env/store
+  modules:
+    default:
+      enable: [tcl]
+      arch_folder: false
+      roots:
+        tcl: $env/modulefiles
+      tcl:
+        exclude_implicits: true
+        hash_length: 0
+        projections:
+          all: 'empa/{name}/{version}'
+        all:
+          autoload: none
