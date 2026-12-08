@@ -21,6 +21,7 @@ import tempfile
 import urllib.error
 import urllib.request
 import venv
+from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import NoReturn
@@ -266,7 +267,8 @@ def artifact(spec, directory, previous_cache=None):
                         ):
                             raise
                         print(
-                            f"Download timed out for {filename}. Retrying ({attempt + 1}/3).",
+                            f"Download timed out for {filename}. "
+                            f"Retrying ({attempt + 1}/3).",
                             flush=True,
                         )
                         stream.seek(0)
@@ -532,6 +534,97 @@ def install_packages(recipe, prefix, env, log, work):
         path.chmod(0o755)
 
 
+def runtime_dependencies(recipe_path, recipe, prefix, execute, retained=None):
+    """Reuse an exact checked native provider; install it once when absent.
+
+    Providers are sibling immutable prefixes, never libraries picked from PATH.
+    Existing consumers retain their recorded provider even if a new one appears.
+    """
+    selected = {}
+    for name, spec in recipe.get("runtime_dependencies", {}).items():
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+            fail("Invalid runtime dependency name.")
+        filename = spec["recipe"]
+        if Path(filename).name != filename:
+            fail("A dependency recipe must be beside its consumer recipe.")
+        dependency_recipe = recipe_path.parent / filename
+        if checksum(dependency_recipe) != spec["recipe_sha256"]:
+            fail("Runtime dependency recipe changed.")
+        dependency_spec = json.loads(dependency_recipe.read_text())
+        if (
+            dependency_spec.get("runtime_dependencies")
+            or dependency_spec["architecture"] != recipe["architecture"]
+        ):
+            fail("Unsupported nested or cross-architecture runtime dependency.")
+        default = guarded_path(prefix.parent / spec["prefix_name"])
+        if retained is not None:
+            if name not in retained:
+                fail("Existing runtime has no recorded dependency identity.")
+            candidates = [guarded_path(retained[name]["prefix"])]
+        else:
+            candidates = [
+                default,
+                *[guarded_path(prefix.parent / p) for p in spec.get("candidates", [])],
+            ]
+
+        def checked_provider(candidate, spec=spec):
+            marker = candidate / "empa-runtime.json"
+            if not marker.is_file() or marker.is_symlink():
+                return None
+            receipt = json.loads(marker.read_text())
+            package = spec["package"]
+            if (
+                receipt.get("status") != "INSTALLED_AND_CHECKED"
+                or receipt.get("architecture") != recipe["architecture"]
+                or Path(receipt.get("prefix", "")) != candidate
+                or not any(
+                    all(a.get(k) == v for k, v in package.items())
+                    for a in receipt.get("artifacts", [])
+                )
+            ):
+                return None
+            fingerprints = {}
+            for relative in spec["verified_files"]:
+                path = candidate / relative
+                if not path.is_file() or not path.resolve().is_relative_to(candidate):
+                    fail("A runtime dependency file is missing or leaves its provider.")
+                actual = checksum(path)
+                if actual != receipt.get("verified_files", {}).get(relative):
+                    fail("A checked runtime dependency file changed: " + str(path))
+                fingerprints[relative] = actual
+            return {
+                "prefix": str(candidate),
+                "recipe_sha256": receipt["recipe_sha256"],
+                "package": package,
+                "verified_files": fingerprints,
+            }
+
+        provider = None
+        for candidate in candidates:
+            provider = checked_provider(candidate)
+            if provider is not None:
+                break
+        if provider is None:
+            if retained is not None:
+                fail("The recorded runtime dependency is unavailable or incompatible.")
+            if execute:
+                install(dependency_recipe, default, True)
+                provider = checked_provider(default)
+                if provider is None:
+                    fail("The installed runtime dependency did not pass verification.")
+            else:
+                provider = {
+                    "prefix": str(default),
+                    "status": "INSTALL_IF_ABSENT",
+                    "recipe_sha256": spec["recipe_sha256"],
+                    "package": spec["package"],
+                }
+        if retained is not None and provider != retained[name]:
+            fail("Runtime dependency identity differs from the recorded provider.")
+        selected[name] = provider
+    return selected
+
+
 def install(recipe_path, prefix, execute=False):
     recipe_path, prefix = Path(recipe_path).resolve(), guarded_path(prefix)
     recipe = json.loads(recipe_path.read_text())
@@ -555,6 +648,38 @@ def install(recipe_path, prefix, execute=False):
     marker = prefix / "empa-runtime.json"
     record = prefix.parent / f".{prefix.name}-installation.json"
     log = prefix.parent / f".{prefix.name}-installation.log"
+    previous = None
+    if prefix.exists():
+        if marker.is_symlink() or not marker.is_file():
+            fail(
+                "Prefix exists without a completed recipe. "
+                "Review it; choose a new prefix."
+            )
+        previous = json.loads(marker.read_text())
+        if (
+            previous.get("recipe_sha256") != identity
+            or previous.get("status") != "INSTALLED_AND_CHECKED"
+        ):
+            fail("Existing runtime has a different or incomplete recipe.")
+    dependencies = runtime_dependencies(
+        recipe_path,
+        recipe,
+        prefix,
+        execute,
+        previous.get("runtime_dependencies", {}) if previous is not None else None,
+    )
+    if dependencies:
+        recipe = deepcopy(recipe)
+        for name, provider in dependencies.items():
+            dependency_prefix = Path(provider["prefix"])
+            recipe.setdefault("library_paths", []).append(
+                str(dependency_prefix / "lib")
+            )
+            token = "@" + name.upper() + "_PREFIX@"
+            for launcher, script in recipe.get("launchers", {}).items():
+                recipe["launchers"][launcher] = script.replace(
+                    token, shlex.quote(str(dependency_prefix))
+                )
     env = isolated_environment(prefix)
     if recipe.get("library_paths"):
         env["LD_LIBRARY_PATH"] = runtime_library_path(prefix, recipe)
@@ -596,11 +721,14 @@ def install(recipe_path, prefix, execute=False):
                     + ", ".join(changed[:12])
                 )
             verify(prefix, recipe, env, log)
-        return {
+        result = {
             "status": "MATCHING_EXISTING_RUNTIME",
             "prefix": str(prefix),
             "recipe_sha256": identity,
         }
+        if dependencies:
+            result["runtime_dependencies"] = dependencies
+        return result
     if record.exists():
         fail("An earlier attempt exists. Review its log; choose a new prefix.")
     result = {
@@ -613,6 +741,8 @@ def install(recipe_path, prefix, execute=False):
         "artifacts": recipe["artifacts"],
         "scientific_execution": False,
     }
+    if dependencies:
+        result["runtime_dependencies"] = dependencies
     if not execute:
         return result
     prefix.parent.mkdir(parents=True, exist_ok=True)
@@ -632,7 +762,8 @@ def install(recipe_path, prefix, execute=False):
             for path in prefix.rglob("*"):
                 if path.is_symlink() and path.resolve().is_relative_to(work):
                     fail(
-                        f"Installed symlink depends on temporary installer files: {path}"
+                        "Installed symlink depends on temporary installer files: "
+                        f"{path}"
                     )
         verify(prefix, recipe, env, log)
         print("Recording installed source, data and library fingerprints", flush=True)

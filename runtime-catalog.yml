@@ -1,6 +1,9 @@
 ---
 # Selected native runtimes; modern workers only, no retired research implementations.
 variables:
+    local_siesta_prefix: /home/jovyan/opt/native-runtimes/siesta-5.4.2-aarch64
+    local_siesta_recipe: siesta-5.4.2-linux-aarch64.json
+    local_siesta_sha256: 78893d137d386cdcf97b3ccffb2063f0179996f75be6e9cbc656b50896047ba2
     local_banduppy_recipe: "banduppy-1.0.0-cp312-aarch64.json"
     local_block2_recipe: "block2-0.5.4-cp312-aarch64.json"
     local_block2_sha256: "c5825a5d65b0a61112b14a8b54fe131673936eb2079d46ed78a0d63f72bae297"
@@ -61,7 +64,7 @@ variables:
     local_orca_archive_sha256: 927c9f165ac6ec7547d543215a5d02c662c691c1659ba5bcd3d687817e8a6757
     tigu_stack_root: /store/{tigu_empa_username}/opt/empa-stack-20261116
     tigu_module_root: '{tigu_stack_root}/modulefiles'
-    tigu_stack_source_id: bccd3e620a61987853a353823ead4132ceefcc89f39cdc10de7fdc6902f44dce
+    tigu_stack_source_id: 0182ed3262125ac1fa4b9234178dfd85e692f3a48646339ad5a9232d02efda29
     local_quantum_prefix: /home/jovyan/opt/native-runtimes/quantum-energy-4d92f718-aarch64
     daint_model_root: /users/{cscsuser}/opt/empa-native-20261116
     daint_model_prefix: '{daint_model_root}/model-4f7f2f963b'
@@ -297,6 +300,23 @@ computers:
             authentication_script: None
             use_login_shell: true
 codes:
+    local_siesta:
+        computer: mac-localhost
+        label: siesta-5.4.2-native
+        description: SIESTA 5.4.2 with a shared checked OpenMPI provider
+        filepath_executable: '{local_siesta_prefix}/bin/siesta-empa'
+        default_calc_job_plugin: siesta.siesta
+        prepend_text: 'export PATH="{local_siesta_prefix}/bin:$PATH"'
+        append_text: ''
+        use_double_quotes: false
+        with_mpi: true
+        deployments: [personal]
+        runtime_receipt:
+            path: '{local_siesta_prefix}/empa-runtime.json'
+            recipe_sha256: '{local_siesta_sha256}'
+            extras:
+                empa_siesta_runtime: {version: '5.4.2', mpi: openmpi-5.0.11}
+        install_help: Select SIESTA and Localhost in EMPA Setup. A checked compatible MPI is reused.
     tigu_orca:
         computer: tigu
         label: orca-6.1.1
@@ -1836,6 +1856,15 @@ codes:
                     version: 0.2.1
                     source_sha256: 79e0a14964ddc042fb209fec2a72f864b591cb0a15af3b5f069d4d1ac6976ae3
 setup_tasks:
+    local_siesta_runtime:
+        computer: mac-localhost
+        codes: [local_siesta]
+        local_runtime_installer: true
+        commands:
+            - type: local
+              arguments: ['{local_python}', '{config_files}/scripts/install-local-runtime.py', --recipe, '{config_files}/runtime-recipes/{local_siesta_recipe}', --prefix, '{local_siesta_prefix}', --execute]
+              stream: true
+              timeout: 7200
     local_pythtb_runtime:
       computer: mac-localhost
       codes:
@@ -2682,6 +2711,7 @@ localhost_platforms:
     x86_64:
         computer: mac-localhost
         codes:
+            - local_siesta
             - local_bader
             - local_banduppy
             - local_block2
@@ -2710,6 +2740,9 @@ localhost_platforms:
             - local_wan2skeaf
             - local_wannier90
         variables:
+            local_siesta_prefix: /home/jovyan/opt/native-runtimes/siesta-5.4.2-x86_64
+            local_siesta_recipe: siesta-5.4.2-linux-x86_64.json
+            local_siesta_sha256: 5d2ff7bd0d3d6c636488fdbff9bd85a7504b965eb53836f1e6e114d7fa9f0bb0
             local_banduppy_recipe: "tigu/banduppy.json"
             local_block2_recipe: "tigu/block2.json"
             local_block2_sha256: "47d160a62ae6a9e52a8728c6fececfa6e01633d95e82c97f60a256fd58fd6c90"

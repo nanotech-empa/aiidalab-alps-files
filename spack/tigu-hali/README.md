@@ -1,5 +1,8 @@
 # Shared scientific software for Tigu and Hali
 
+For the optional SIESTA 5.4.2 root, its GCC compatibility patch and compute-node
+acceptance command, see [SIESTA installation](../../docs/siesta-installation.md).
+
 This is the first Spack environment for Sasha's shared x86-64 software server.
 The default installation builds the Quantum ESPRESSO distribution with MPI.
 The optional quantum-energy package supplies the ORCA app's CPU Qiskit simulator

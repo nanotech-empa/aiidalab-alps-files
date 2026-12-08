@@ -248,3 +248,9 @@ applications:
         - aiidalab-empa-gaussian
         codes:
         - tigu_module_gaussian
+    siesta:
+        title: SIESTA
+        kind: app
+        distributions: [siestaApp, aiidalab-empa-siesta]
+        app_ids: [siesta, aiidalab-empa-siesta]
+        codes: [local_siesta]
