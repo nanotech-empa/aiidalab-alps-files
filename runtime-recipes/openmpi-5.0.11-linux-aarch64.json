@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "id": "openmpi-5.0.11-linux-aarch64",
+  "kind": "conda",
+  "architecture": "aarch64",
+  "artifacts": [
+    {
+      "name": "libgomp",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libgomp-16.2.0-h8acb6b2_7.conda",
+      "sha256": "4406fd67c5beeb99b9372f9bf07aa3e40ca141e337eceebac3ff64aa72799494",
+      "build": "h8acb6b2_7"
+    },
+    {
+      "name": "libzlib",
+      "version": "1.3.2",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libzlib-1.3.2-hef77f89_4.conda",
+      "sha256": "faeb5886b73b781af423464b431bdcf30aa2c59cda04f9861a7c404b5d1769bf",
+      "build": "hef77f89_4"
+    },
+    {
+      "name": "_openmp_mutex",
+      "version": "4.5",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/_openmp_mutex-4.5-20_gnu.conda",
+      "sha256": "a2527b1d81792a0ccd2c05850960df119c2b6d8f5fdec97f2db7d25dc23b1068",
+      "build": "20_gnu"
+    },
+    {
+      "name": "libgcc",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libgcc-16.2.0-h205dda4_7.conda",
+      "sha256": "eae7a3449d5a3b5351c5427137c076cc3fc826645c7bfc42dc10772b783826f1",
+      "build": "h205dda4_7"
+    },
+    {
+      "name": "libcap",
+      "version": "2.78",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libcap-2.78-hfcc8634_1.conda",
+      "sha256": "6487e7644d062e18d389c11a9a3183e5a71c2652d05fdd88dbd063ad09f7ad4b",
+      "build": "hfcc8634_1"
+    },
+    {
+      "name": "liblzma",
+      "version": "5.8.5",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/liblzma-5.8.5-h5bc82ec_0.conda",
+      "sha256": "f7514ec0062c4515e503084d4bfdc9ce0e4d53ba12b2e4321ee7e700f70d4dcb",
+      "build": "h5bc82ec_0"
+    },
+    {
+      "name": "libiconv",
+      "version": "1.18",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libiconv-1.18-h1ea5142_3.conda",
+      "sha256": "d22c666eb887afd2119aac2110e23a0e817e9391bda99293421f7c46dab1564c",
+      "build": "h1ea5142_3"
+    },
+    {
+      "name": "libnl",
+      "version": "3.11.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libnl-3.11.0-he30d5cf_1.conda",
+      "sha256": "d5a50ee7a82e8fb98069b51af2e28a2360cd9f67c3fb4376ecea75598f0c3ef6",
+      "build": "he30d5cf_1"
+    },
+    {
+      "name": "libgfortran5",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libgfortran5-16.2.0-hc864f27_7.conda",
+      "sha256": "190e69c2be216c3f716dbcf23a5a37c4b8ddcd8beb7c1c5b8e48e85ddc73d50f",
+      "build": "hc864f27_7"
+    },
+    {
+      "name": "libstdcxx",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libstdcxx-16.2.0-hef695bb_7.conda",
+      "sha256": "b241a3acfa9cdb1359112864a1241225533c92642de3000d52ae65ef5d3a9786",
+      "build": "hef695bb_7"
+    },
+    {
+      "name": "libudev1",
+      "version": "262.2",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libudev1-262.2-hd1ea486_2.conda",
+      "sha256": "ed2b198d58b7012d8548aadae4b04724fedfa2c309e5936d450859ce23676452",
+      "build": "hd1ea486_2"
+    },
+    {
+      "name": "libsystemd0",
+      "version": "262.2",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libsystemd0-262.2-hd1ea486_2.conda",
+      "sha256": "640ed30954b57d65bd53f759c9ea8109227bf60388746dcf023fd886fac04ce7",
+      "build": "hd1ea486_2"
+    },
+    {
+      "name": "libgfortran",
+      "version": "16.2.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libgfortran-16.2.0-he9431aa_7.conda",
+      "sha256": "827d61d002235b26f9af0a51dccf9a1b0f2e83e50f05e10ff86a984bfd4897b4",
+      "build": "he9431aa_7"
+    },
+    {
+      "name": "icu",
+      "version": "79.1",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/icu-79.1-py313h6ffeb17_0.conda",
+      "sha256": "3a9980bb831de258c56d6861fb7bc5aeaadb7cbc143a684b56b1d178dc9a24e9",
+      "build": "py313h6ffeb17_0"
+    },
+    {
+      "name": "rdma-core",
+      "version": "66.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/rdma-core-66.0-h807d763_0.conda",
+      "sha256": "bca2d818ad8e7b9fc05c7f62cd0a1c5e44038388935a2e1052f720cff95fe40b",
+      "build": "h807d763_0"
+    },
+    {
+      "name": "libxml2-16",
+      "version": "2.15.4",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libxml2-16-2.15.4-h1184b48_2.conda",
+      "sha256": "c6bb31369b235a3a5916cffb29ef2e1ced72be5429d4aa88a6bf51c9c4254459",
+      "build": "h1184b48_2"
+    },
+    {
+      "name": "ucx",
+      "version": "1.22.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/ucx-1.22.0-h6c30a11_1.conda",
+      "sha256": "724fe255c8952c6a72fbf13d8b9d9605bc950cb8f3802f78fc95bd6c3f0ff362",
+      "build": "h6c30a11_1"
+    },
+    {
+      "name": "libfabric1",
+      "version": "2.7.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libfabric1-2.7.0-hb5471ae_1.conda",
+      "sha256": "74e3a25ecf10a199fd1512b61ab3c402899a1e79bcf3ecccfa743ebf0a5a6897",
+      "build": "hb5471ae_1"
+    },
+    {
+      "name": "libxml2",
+      "version": "2.15.4",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libxml2-2.15.4-h5963a33_2.conda",
+      "sha256": "373bf71fd12b519a8132b5337c828d57fbec6d76de45a07e265b56659b8ea08e",
+      "build": "h5963a33_2"
+    },
+    {
+      "name": "ucc",
+      "version": "1.9.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/ucc-1.9.0-h4740b8e_1.conda",
+      "sha256": "10052871134ca64aec3e418db15f54b5bc2c544e61fecb91fc54b053f4d17650",
+      "build": "h4740b8e_1"
+    },
+    {
+      "name": "libfabric",
+      "version": "2.7.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libfabric-2.7.0-h8af1aa0_1.conda",
+      "sha256": "33a3ab73789e098ea249970e236ec5b81b5f3f20c0e885e5c2719387541b92e2",
+      "build": "h8af1aa0_1"
+    },
+    {
+      "name": "libhwloc",
+      "version": "2.13.0",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libhwloc-2.13.0-default_ha95e27d_1000.conda",
+      "sha256": "88888d99e81c93e7331f2eb0fec08b3c4a47a1bfa1c88b3e641f6568569b6261",
+      "build": "default_ha95e27d_1000"
+    },
+    {
+      "name": "mpi",
+      "version": "1.0.1",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/mpi-1.0.1-openmpi.conda",
+      "sha256": "e1698675ec83a2139c0b02165f47eaf0701bcab043443d9008fc0f8867b07798",
+      "build": "openmpi"
+    },
+    {
+      "name": "ca-certificates",
+      "version": "2026.11.20",
+      "url": "https://conda.anaconda.org/conda-forge/noarch/ca-certificates-2026.11.20-hbd8a1cb_0.conda",
+      "sha256": "8c104262bf331b14478e36c6cedd63b558d4b7ff96f218742a91878353edeed1",
+      "build": "hbd8a1cb_0"
+    },
+    {
+      "name": "openssl",
+      "version": "3.6.5",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/openssl-3.6.5-he6ad1d5_0.conda",
+      "sha256": "238136f1df197ecd89bafd728a34d0642176f3170423d13d8276746d675a9485",
+      "build": "he6ad1d5_0"
+    },
+    {
+      "name": "libevent",
+      "version": "2.1.12",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libevent-2.1.12-h5c01fa6_2.conda",
+      "sha256": "d172ff75035cf99d0a5ec5b4ae11bd4ac49d93df96bdb80a754b2b67974965a5",
+      "build": "h5c01fa6_2"
+    },
+    {
+      "name": "libpmix",
+      "version": "5.0.8",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/libpmix-5.0.8-h83c401c_4.conda",
+      "sha256": "6d52176bda6c9e571df1cc40976020a462631a081ed4fbff04d206f91e0297ed",
+      "build": "h83c401c_4"
+    },
+    {
+      "name": "openmpi",
+      "version": "5.0.11",
+      "url": "https://conda.anaconda.org/conda-forge/linux-aarch64/openmpi-5.0.11-hba2b3a9_0.conda",
+      "sha256": "0c53f4a43a6cb4e63d2fc24d51cde4de5ed4443158054da307caae3d0b4c972e",
+      "build": "hba2b3a9_0"
+    }
+  ],
+  "executables": [
+    "bin/mpirun",
+    "bin/ompi_info"
+  ],
+  "checks": [
+    [
+      "@PREFIX/bin/mpirun",
+      "--version"
+    ],
+    [
+      "@PREFIX/bin/ompi_info",
+      "--version"
+    ],
+    [
+      "@PREFIX/bin/mpirun",
+      "-n",
+      "2",
+      "/bin/true"
+    ]
+  ]
+}
