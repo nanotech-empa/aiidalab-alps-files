@@ -1,0 +1,34 @@
+SystemName SIESTA shared MPI check
+SystemLabel siesta-check
+NumberOfAtoms 2
+NumberOfSpecies 1
+LatticeConstant 1.0 Ang
+%block LatticeVectors
+ 2.715 2.715 0.0
+ 2.715 0.0 2.715
+ 0.0 2.715 2.715
+%endblock LatticeVectors
+%block ChemicalSpeciesLabel
+ 1 14 Si
+%endblock ChemicalSpeciesLabel
+AtomicCoordinatesFormat Ang
+%block AtomicCoordinatesAndAtomicSpecies
+ 0.0 0.0 0.0 1
+ 1.3575 1.3575 1.3575 1
+%endblock AtomicCoordinatesAndAtomicSpecies
+PAO.BasisSize SZ
+PAO.EnergyShift 100 meV
+MeshCutoff 100 Ry
+XC.functional LDA
+XC.authors @XC_AUTHORS@
+MaxSCFIterations 100
+SCF.DM.Tolerance 0.0001
+ElectronicTemperature 25 meV
+SolutionMethod diagon
+%block kgrid.MonkhorstPack
+ 2 0 0 0.0
+ 0 2 0 0.0
+ 0 0 2 0.0
+%endblock kgrid.MonkhorstPack
+XML.Write True
+WriteForces True
