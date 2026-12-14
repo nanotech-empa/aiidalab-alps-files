@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/siesta-project/aiida_siesta_plugin",
+  "commit": "76d04250504638d8edc88a2f915690af9ff3796b",
+  "path": "tests/fixtures/pseudos",
+  "sha256": {
+    "Si.psf": "79eba28a42eef5b8553becd4076a13a60cb0a62c5ee75ee658a99fdd9065ffd1",
+    "Si.psml": "62598da7aaa8c270163b99a8615400d5469968d13be980243dae73e1eb2bf84b"
+  }
+}
