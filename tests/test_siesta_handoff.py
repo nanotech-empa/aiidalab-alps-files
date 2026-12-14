@@ -6,6 +6,7 @@ import runpy
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).parents[1]
 VERIFY = runpy.run_path(str(ROOT / "spack/tigu-hali/verify-siesta.py"))
@@ -30,6 +31,13 @@ def test_siesta_locks_share_the_existing_mpi_identity(arch):
         == next(a for a in cp2k["artifacts"] if a["name"] == "openmpi")["sha256"]
     )
     assert provider["architecture"] == siesta["architecture"] == arch
+
+
+def test_siesta_overlay_includes_its_spack_namespace():
+    overlay = ROOT / "spack/tigu-hali/spack_repo/empa"
+    config = yaml.safe_load((overlay / "repo.yaml").read_text())
+    assert config["repo"]["namespace"] == "empa"
+    assert (overlay / "packages/siesta/package.py").is_file()
 
 
 def test_cluster_pseudos_retain_source_identity():
